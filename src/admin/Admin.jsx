@@ -68,6 +68,25 @@ function Payments(){
       {o.paymentStatus==='Paid'?<div className="flex items-center justify-between text-sm"><b className="text-sage">Paid by {o.paidWith}</b><button className="underline" onClick={()=>save(o,{paymentStatus:'Unpaid',paidWith:'',paidAt:''},'Payment undone')}>Undo</button></div>
       :<div className="flex gap-2 flex-wrap"><span className="text-sm self-center mr-1">Take payment:</span>{['Cash','UPI','Card'].map(m=><button key={m} className="btn !py-2" onClick={()=>pay(o,m)}>{m}</button>)}</div>}</div>)}</div></div>
 }
+function History(){
+  const {data,loading,error}=useCollection('orders',undefined,1),[q,setQ]=useState(''),[range,setRange]=useState('7'),[st,setSt]=useState('all'),[pay,setPay]=useState('all')
+  const start=range==='all'?0:(()=>{const d=new Date();d.setHours(0,0,0,0);if(range!=='0')d.setDate(d.getDate()-Number(range));return d.getTime()})()
+  const rows=data.filter(o=>new Date(o.createdAt).getTime()>=start&&(st==='all'||o.status===st)&&(pay==='all'||(o.paymentStatus==='Paid'?'Paid':'Unpaid')===pay)&&`${o.customerName} ${o.phone} ${o.tableNumber||''} ${o.orderId}`.toLowerCase().includes(q.toLowerCase()))
+  const live=rows.filter(o=>o.status!=='Cancelled'),paid=live.filter(o=>o.paymentStatus==='Paid').reduce((t,o)=>t+o.total,0),unpaid=live.filter(o=>o.paymentStatus!=='Paid').reduce((t,o)=>t+o.total,0)
+  const when=o=>new Date(o.createdAt).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})
+  const exportCsv=()=>{const esc=v=>`"${String(v??'').replace(/"/g,'""')}"`,head=['Order ID','Date','Table','Name','Phone','Items','Total','Status','Payment'],
+    body=rows.map(o=>[o.orderId,when(o),o.tableNumber||'',o.customerName,o.phone,o.items?.map(i=>`${i.qty}x ${i.name}`).join('; '),o.total,o.status,o.paymentStatus==='Paid'?`Paid by ${o.paidWith}`:'Unpaid'])
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([[head,...body].map(r=>r.map(esc).join(',')).join('\n')],{type:'text/csv'}));a.download='orders.csv';a.click()}
+  return <div><div className="flex flex-wrap gap-3 mb-4"><input className="inp flex-1 min-w-[200px]" placeholder="Search name, phone, table or order ID" aria-label="Search history" value={q} onChange={e=>setQ(e.target.value)}/>
+    <select className="inp !w-auto" aria-label="Period" value={range} onChange={e=>setRange(e.target.value)}><option value="0">Today</option><option value="1">Since yesterday</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="all">All time</option></select>
+    <select className="inp !w-auto" aria-label="Status" value={st} onChange={e=>setSt(e.target.value)}><option value="all">All statuses</option>{ORDER_STATUSES.map(x=><option key={x}>{x}</option>)}</select>
+    <select className="inp !w-auto" aria-label="Payment" value={pay} onChange={e=>setPay(e.target.value)}><option value="all">Paid and unpaid</option><option>Paid</option><option>Unpaid</option></select>
+    <button className="btn btn-o" onClick={exportCsv} disabled={!rows.length}>Download CSV</button></div>
+    <div className="grid grid-cols-3 gap-3 mb-4">{[['Orders',rows.length],['Collected',inr(paid)],['Unpaid',inr(unpaid)]].map(([l,v])=><div key={l} className="border p-3"><p className="text-sm">{l}</p><p className="font-serif text-2xl text-bean">{v}</p></div>)}</div>
+    <State loading={loading} error={error} empty={!loading&&!error&&!rows.length} text="No orders match these filters."/>
+    <div className="space-y-2">{rows.map(o=><div key={o.id} className="border p-3 text-sm flex flex-wrap justify-between gap-2"><div><p>{o.tableNumber&&<b className="bg-bean text-white px-2 py-0.5 mr-2">Table {o.tableNumber}</b>}<b>{o.customerName}</b> · {o.phone}</p><p>{o.items?.map(i=>`${i.qty}× ${i.name}`).join(', ')}</p><p className="opacity-70">{when(o)} · {o.orderId}</p></div>
+      <div className="text-right"><p className="font-semibold">{inr(o.total)}</p><p>{o.status}</p><p>{o.paymentStatus==='Paid'?`Paid by ${o.paidWith}`:'Unpaid'}</p></div></div>)}</div></div>
+}
 function QRAdmin(){
   const [n,setN]=useState(10),[qrs,setQrs]=useState([])
   useEffect(()=>{Promise.all(Array.from({length:n},(_,i)=>QRCode.toDataURL(`${location.origin}/table/${i+1}`,{width:220,margin:1}))).then(setQrs)},[n])
@@ -78,6 +97,7 @@ function QRAdmin(){
 const tabs={Overview:<Overview/>,Menu:<MenuAdmin/>,'Table QR':<QRAdmin/>,
  Orders:<Status col="orders" statuses={ORDER_STATUSES} render={o=><><p>{o.tableNumber&&<b className="bg-bean text-white px-2 py-0.5 mr-2">Table {o.tableNumber}</b>}<b>{o.orderId}</b> · {o.orderType} · {inr(o.total)}</p><p>{[o.customerName,o.phone,o.email].filter(Boolean).join(', ')}</p><p>{o.items?.map(i=>`${i.qty}× ${i.name}`).join(', ')}</p><p>{o.paymentStatus==='Paid'?`Paid by ${o.paidWith}`:'Payment pending'}</p>{o.specialInstructions&&<p>Note: {o.specialInstructions}</p>}</>}/>,
  Payments:<Payments/>,
+ History:<History/>,
  Reservations:<Status col="reservations" statuses={RES_STATUSES} render={r=><><p><b>{r.reservationId}</b> · {r.date} {r.time} · {r.guests} guests</p><p>{r.customerName}, {r.phone}, {r.email}</p>{r.specialRequests&&<p>Note: {r.specialRequests}</p>}</>}/>,
  Gallery:<GalleryAdmin/>,
  Inquiries:<Status col="inquiries" statuses={['New','Resolved']} render={i=><><p><b>{i.subject||'No subject'}</b> from {i.name} ({i.email} {i.phone})</p><p>{i.message}</p></>}/>}
