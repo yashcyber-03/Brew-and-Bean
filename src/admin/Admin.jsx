@@ -10,7 +10,7 @@ import {State} from '../components/ui'
 const day=t=>t?String(t).slice(0,10):''
 function Login(){
   const [em,setEm]=useState(''),[p,setP]=useState(''),{toast,setAdmin}=useApp()
-  return <div className="min-h-screen grid place-items-center px-5"><form className="w-full max-w-sm space-y-4" onSubmit={async x=>{x.preventDefault();try{await db.login(em,p);setAdmin(true)}catch{toast('Wrong email or password','err')}}}>
+  return <div className="min-h-screen grid place-items-center px-5"><form className="w-full max-w-sm space-y-4" onSubmit={async x=>{x.preventDefault();try{await db.login(em,p);setAdmin(true)}catch(err){toast(err.code?`Sign-in failed (${err.code})`:err.message==='not admin'?'Email does not match VITE_ADMIN_EMAIL':'Wrong password','err')}}}>
     <h1 className="text-3xl">Admin sign in</h1>
     {db.configured?<input className="inp" type="email" aria-label="Email" placeholder="Owner email" value={em} onChange={x=>setEm(x.target.value)}/>:<p className="text-sm">Demo mode. Password: <b>admin123</b></p>}
     <input className="inp" type="password" aria-label="Password" placeholder="Password" value={p} onChange={x=>setP(x.target.value)}/><button className="btn w-full">Sign in</button></form></div>
