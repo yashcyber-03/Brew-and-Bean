@@ -16,7 +16,7 @@ export function Cart({open,onClose}){
       <div className="flex-1 overflow-auto divide-y">{cart.length===0&&<p className="text-sm py-8">Your cart is empty. Add something from the menu.</p>}
         {cart.map(i=><div key={i.id} className="py-3 flex justify-between items-center gap-2"><div><p className="font-medium">{i.name}</p><p className="text-sm">{inr(i.price)}</p></div>
           <div className="flex items-center gap-2"><button aria-label="Decrease" onClick={()=>setQty(i.id,-1)} className="border p-1"><Minus size={14}/></button><span>{i.qty}</span><button aria-label="Increase" onClick={()=>setQty(i.id,1)} className="border p-1"><Plus size={14}/></button></div></div>)}</div>
-      <div className="pt-4 border-t text-sm space-y-1"><p className="flex justify-between"><span>Subtotal</span>{inr(sub)}</p><p className="flex justify-between"><span>Tax ({TAX_RATE*100}%)</span>{inr(sub*TAX_RATE)}</p>
+      <div className="pt-4 border-t text-sm space-y-1"><p className="flex justify-between"><span>Subtotal</span>{inr(sub)}</p><p className="flex justify-between"><span>Tax ({Math.round(TAX_RATE*10000)/100}%)</span>{inr(sub*TAX_RATE)}</p>
         <p className="flex justify-between font-semibold text-base"><span>Total</span>{inr(sub*(1+TAX_RATE))}</p>
         <button disabled={!cart.length} className="btn w-full mt-3" onClick={()=>{onClose();nav('/checkout')}}>Checkout</button></div></aside></div>
 }

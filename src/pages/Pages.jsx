@@ -84,12 +84,11 @@ export function Contact(){
 }
 export function Checkout(){
   const {cart,clear}=useApp(),nav=useNavigate(),sub=cart.reduce((s,i)=>s+i.price*i.qty,0),tax=Math.round(sub*TAX_RATE*100)/100
-  const f=useForm({customerName:'',phone:'',email:'',orderType:'Pickup',specialInstructions:''},baseCheck,
+  const f=useForm({customerName:'',phone:'',orderType:'Pickup',specialInstructions:''},v=>{const e=baseCheck({...v,email:'a@b.co'});delete e.email;return e},
     async v=>{const id=await db.placeOrder({...v,items:cart,subtotal:sub,tax,total:sub+tax,paymentMethod:'Pay at counter'});clear();nav(`/confirmation/${id}`,{state:{total:sub+tax}});return id},id=>`Order ${id} placed`)
   if(!cart.length)return <p className="py-32 text-center">Your cart is empty. <Link className="underline" to="/menu">Browse the menu</Link></p>
   return <><Head title="Checkout" sub="Payment: cash or pay at the counter."/><form onSubmit={f.go} className="max-w-xl mx-auto px-5 grid gap-4">
     <Field label="Name" error={f.err.customerName}><input className="inp" value={f.v.customerName} onChange={f.set('customerName')}/></Field><Field label="Phone" error={f.err.phone}><input className="inp" value={f.v.phone} onChange={f.set('phone')}/></Field>
-    <Field label="Email" error={f.err.email}><input className="inp" value={f.v.email} onChange={f.set('email')}/></Field>
     <Field label="Order type"><select className="inp" value={f.v.orderType} onChange={f.set('orderType')}><option>Pickup</option><option>Dine-in</option></select></Field>
     <Field label="Special instructions"><textarea className="inp" value={f.v.specialInstructions} onChange={f.set('specialInstructions')}/></Field>
     <div className="border-t pt-3 text-sm"><p>{cart.map(i=>`${i.qty}× ${i.name}`).join(', ')}</p><p className="mt-2 font-semibold">Total {inr(sub+tax)} (incl. tax {inr(tax)})</p></div>

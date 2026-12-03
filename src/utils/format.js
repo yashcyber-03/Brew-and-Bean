@@ -3,7 +3,9 @@ export const CATEGORIES = ['Coffee','Tea','Cold Beverages','Breakfast','Sandwich
 export const GALLERY_CATEGORIES = ['Café Interior','Coffee','Food','Desserts','Events']
 export const ORDER_STATUSES = ['Pending','Confirmed','Preparing','Ready','Completed','Cancelled']
 export const RES_STATUSES = ['Pending','Confirmed','Rejected','Cancelled']
-export const TAX_RATE = Number(import.meta.env.VITE_TAX_RATE ?? 0.05)
+const rawTax = parseFloat(String(import.meta.env.VITE_TAX_RATE ?? '').replace('%',''))
+// Accepts 0.05 or 5 (meaning 5%); anything invalid falls back to 5%.
+export const TAX_RATE = Number.isFinite(rawTax) && rawTax >= 0 ? (rawTax > 1 ? rawTax / 100 : rawTax) : 0.05
 export const newId = p => `${p}-${Date.now().toString(36).toUpperCase()}${Math.random().toString(36).slice(2,5).toUpperCase()}`
 export const today = () => new Date().toISOString().slice(0,10)
 const u = id => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=800&q=70`

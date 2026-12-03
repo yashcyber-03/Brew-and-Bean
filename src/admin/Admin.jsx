@@ -63,7 +63,7 @@ function QRAdmin(){
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">{qrs.map((q,i)=><div key={i} className="border p-3 text-center break-inside-avoid"><img src={q} alt={`QR code for table ${i+1}`} className="mx-auto"/><p className="font-serif text-xl text-bean mt-1">Table {i+1}</p><p className="text-xs">Scan to order</p></div>)}</div></div>
 }
 const tabs={Overview:<Overview/>,Menu:<MenuAdmin/>,'Table QR':<QRAdmin/>,
- Orders:<Status col="orders" statuses={ORDER_STATUSES} render={o=><><p>{o.tableNumber&&<b className="bg-bean text-white px-2 py-0.5 mr-2">Table {o.tableNumber}</b>}<b>{o.orderId}</b> · {o.orderType} · {inr(o.total)}</p><p>{o.customerName}, {o.phone}, {o.email}</p><p>{o.items?.map(i=>`${i.qty}× ${i.name}`).join(', ')}</p>{o.specialInstructions&&<p>Note: {o.specialInstructions}</p>}</>}/>,
+ Orders:<Status col="orders" statuses={ORDER_STATUSES} render={o=><><p>{o.tableNumber&&<b className="bg-bean text-white px-2 py-0.5 mr-2">Table {o.tableNumber}</b>}<b>{o.orderId}</b> · {o.orderType} · {inr(o.total)}</p><p>{[o.customerName,o.phone,o.email].filter(Boolean).join(', ')}</p><p>{o.items?.map(i=>`${i.qty}× ${i.name}`).join(', ')}</p>{o.specialInstructions&&<p>Note: {o.specialInstructions}</p>}</>}/>,
  Reservations:<Status col="reservations" statuses={RES_STATUSES} render={r=><><p><b>{r.reservationId}</b> · {r.date} {r.time} · {r.guests} guests</p><p>{r.customerName}, {r.phone}, {r.email}</p>{r.specialRequests&&<p>Note: {r.specialRequests}</p>}</>}/>,
  Gallery:<GalleryAdmin/>,
  Inquiries:<Status col="inquiries" statuses={['New','Resolved']} render={i=><><p><b>{i.subject||'No subject'}</b> from {i.name} ({i.email} {i.phone})</p><p>{i.message}</p></>}/>}
