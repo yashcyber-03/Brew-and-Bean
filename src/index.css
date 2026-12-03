@@ -1,0 +1,7 @@
+@tailwind base;@tailwind components;@tailwind utilities;
+html{scroll-behavior:smooth}body{@apply bg-white text-ink font-sans antialiased}
+h1,h2,h3{@apply font-serif text-bean}
+.btn{@apply inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-medium bg-bean text-white hover:bg-ink transition-colors disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage}
+.btn-o{@apply bg-transparent text-bean border border-bean hover:bg-bean hover:text-white}
+.inp{@apply w-full border border-bean/25 bg-white px-3 py-2.5 text-sm focus:border-bean focus:outline-none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}

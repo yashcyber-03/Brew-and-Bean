@@ -1,0 +1,40 @@
+import {useEffect,useState} from 'react'
+import {Link,NavLink,Outlet,useLocation,useNavigate} from 'react-router-dom'
+import {Menu,X,ShoppingBag,Plus,Minus,Instagram,Facebook} from 'lucide-react'
+import {useApp} from '../context/AppContext'
+import {inr,TAX_RATE} from '../utils/format'
+export const HOURS='Mon–Sun, 8:00 am – 10:30 pm', PHONE='+91 00000 00000', ADDRESS='12 Garden Road, Your City, India 000000'
+const links=[['/','Home'],['/about','About'],['/menu','Menu'],['/gallery','Gallery'],['/contact','Contact']]
+export function Cart({open,onClose}){
+  const {cart,setQty}=useApp(),nav=useNavigate(),sub=cart.reduce((s,i)=>s+i.price*i.qty,0)
+  if(!open)return null
+  return <div className="fixed inset-0 z-50 flex justify-end bg-ink/40" onClick={onClose}>
+    <aside className="w-full max-w-sm bg-white h-full p-6 flex flex-col" onClick={e=>e.stopPropagation()} aria-label="Your cart">
+      <div className="flex justify-between items-center mb-4"><h2 className="text-2xl">Your order</h2><button aria-label="Close cart" onClick={onClose}><X/></button></div>
+      <div className="flex-1 overflow-auto divide-y">{cart.length===0&&<p className="text-sm py-8">Your cart is empty. Add something from the menu.</p>}
+        {cart.map(i=><div key={i.id} className="py-3 flex justify-between items-center gap-2"><div><p className="font-medium">{i.name}</p><p className="text-sm">{inr(i.price)}</p></div>
+          <div className="flex items-center gap-2"><button aria-label="Decrease" onClick={()=>setQty(i.id,-1)} className="border p-1"><Minus size={14}/></button><span>{i.qty}</span><button aria-label="Increase" onClick={()=>setQty(i.id,1)} className="border p-1"><Plus size={14}/></button></div></div>)}</div>
+      <div className="pt-4 border-t text-sm space-y-1"><p className="flex justify-between"><span>Subtotal</span>{inr(sub)}</p><p className="flex justify-between"><span>Tax ({TAX_RATE*100}%)</span>{inr(sub*TAX_RATE)}</p>
+        <p className="flex justify-between font-semibold text-base"><span>Total</span>{inr(sub*(1+TAX_RATE))}</p>
+        <button disabled={!cart.length} className="btn w-full mt-3" onClick={()=>{onClose();nav('/checkout')}}>Checkout</button></div></aside></div>
+}
+export default function SiteLayout(){
+  const [nav,setNav]=useState(false),[cartOpen,setCart]=useState(false),{cart}=useApp(),{pathname}=useLocation(),n=cart.reduce((s,i)=>s+i.qty,0)
+  useEffect(()=>{setNav(false);window.scrollTo(0,0)},[pathname])
+  return <div className="min-h-screen flex flex-col">
+    <header className="sticky top-0 z-40 bg-white/95 border-b border-bean/10"><div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
+      <Link to="/" className="font-serif text-2xl text-bean">Brew &amp; Bean</Link>
+      <nav className="hidden md:flex gap-7 text-sm" aria-label="Main">{links.map(([to,l])=><NavLink key={to} to={to} className={({isActive})=>isActive?'text-bean font-semibold':'hover:text-bean'}>{l}</NavLink>)}</nav>
+      <div className="flex items-center gap-3"><Link to="/reserve" className="btn btn-o hidden lg:inline-flex">Reserve a table</Link>
+        <button className="btn !py-2.5" onClick={()=>setCart(true)}><ShoppingBag size={16}/>Order now{n>0&&` (${n})`}</button>
+        <button className="md:hidden" aria-label="Toggle menu" onClick={()=>setNav(!nav)}>{nav?<X/>:<Menu/>}</button></div></div>
+      {nav&&<nav className="md:hidden border-t px-5 py-3 flex flex-col gap-3 bg-white">{[...links,['/reserve','Reserve a table']].map(([to,l])=><Link key={to} to={to}>{l}</Link>)}</nav>}</header>
+    <main className="flex-1"><Outlet/></main>
+    <footer className="bg-bean text-cream mt-20"><div className="max-w-6xl mx-auto px-5 py-12 grid gap-8 md:grid-cols-4 text-sm">
+      <div><p className="font-serif text-2xl">Brew &amp; Bean</p><p className="mt-2 opacity-80">Good coffee. Great moments.</p></div>
+      <div className="space-y-1">{links.map(([to,l])=><Link key={to} className="block hover:underline" to={to}>{l}</Link>)}</div>
+      <div className="space-y-1 opacity-90"><p>{HOURS}</p><p>{ADDRESS}</p><p>{PHONE}</p></div>
+      <div className="flex gap-4"><a aria-label="Instagram" href="https://instagram.com"><Instagram/></a><a aria-label="Facebook" href="https://facebook.com"><Facebook/></a></div></div>
+      <p className="text-center text-xs opacity-70 pb-6">© {new Date().getFullYear()} Brew &amp; Bean. All rights reserved.</p></footer>
+    <Cart open={cartOpen} onClose={()=>setCart(false)}/></div>
+}
