@@ -8,6 +8,7 @@ import * as db from '../services/db'
 import {inr,CATEGORIES,GALLERY_CATEGORIES,TAX_RATE,today} from '../utils/format'
 import {Field,State,Veg,Head} from '../components/ui'
 import {HOURS,PHONE,ADDRESS} from '../layouts/SiteLayout'
+import {mapSrc} from '../config'
 const HERO='https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1800&q=70'
 const ABOUT='https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=1000&q=70'
 function Item({i}){const {add}=useApp();return <article className={`group ${!i.isAvailable?'opacity-60':''}`}>
@@ -31,7 +32,7 @@ export function Home(){
       <div className="grid md:grid-cols-3 gap-8 mt-8">{[['Best flat white in the neighbourhood.','Sample guest A'],['Breakfast was fresh and the staff were warm.','Sample guest B'],['Our regular spot for Sunday catch-ups.','Sample guest C']].map(([q,n])=><figure key={n}><blockquote className="font-serif text-xl text-bean">“{q}”</blockquote><figcaption className="text-sm mt-3">{n}</figcaption></figure>)}</div></div></section>
     {gal.length>0&&<section className="max-w-6xl mx-auto px-5 mt-24"><h2 className="text-3xl mb-8">From the café</h2><div className="grid grid-cols-2 md:grid-cols-4 gap-3">{gal.slice(0,4).map(g=><img key={g.id} src={g.imageUrl} alt={g.title} loading="lazy" className="aspect-square object-cover w-full"/>)}</div></section>}
     <section className="max-w-6xl mx-auto px-5 mt-24 grid md:grid-cols-2 gap-8"><div className="space-y-3"><h2 className="text-3xl">Find us</h2><p className="flex gap-2"><MapPin size={18}/>{ADDRESS}</p><p className="flex gap-2"><Clock size={18}/>{HOURS}</p><p className="flex gap-2"><Phone size={18}/>{PHONE}</p></div>
-      <iframe title="Map" className="w-full h-64 border-0 bg-cream" loading="lazy" src="https://www.google.com/maps?q=cafe&output=embed"/></section></>
+      <iframe title="Map" className="w-full h-64 border-0 bg-cream" loading="lazy" src={mapSrc}/></section></>
 }
 export function MenuPage(){
   const {data,loading,error}=useCollection('menuItems','name'),[cat,setCat]=useState('All'),[q,setQ]=useState(''),[sort,setSort]=useState('')
@@ -79,7 +80,7 @@ export function Contact(){
     <Field label="Name" error={f.err.name}><input className="inp" value={f.v.name} onChange={f.set('name')}/></Field><Field label="Email" error={f.err.email}><input className="inp" value={f.v.email} onChange={f.set('email')}/></Field>
     <Field label="Phone"><input className="inp" value={f.v.phone} onChange={f.set('phone')}/></Field><Field label="Subject"><input className="inp" value={f.v.subject} onChange={f.set('subject')}/></Field>
     <Field label="Message" error={f.err.message}><textarea rows="5" className="inp" value={f.v.message} onChange={f.set('message')}/></Field><button className="btn" disabled={f.busy}>{f.busy?'Sending…':'Send message'}</button></form>
-    <div className="space-y-3"><p className="flex gap-2"><MapPin size={18}/>{ADDRESS}</p><p className="flex gap-2"><Clock size={18}/>{HOURS}</p><p className="flex gap-2"><Phone size={18}/>{PHONE}</p><iframe title="Map" className="w-full h-64 border-0 bg-cream" loading="lazy" src="https://www.google.com/maps?q=cafe&output=embed"/></div></div></>
+    <div className="space-y-3"><p className="flex gap-2"><MapPin size={18}/>{ADDRESS}</p><p className="flex gap-2"><Clock size={18}/>{HOURS}</p><p className="flex gap-2"><Phone size={18}/>{PHONE}</p><iframe title="Map" className="w-full h-64 border-0 bg-cream" loading="lazy" src={mapSrc}/></div></div></>
 }
 export function Checkout(){
   const {cart,clear}=useApp(),nav=useNavigate(),sub=cart.reduce((s,i)=>s+i.price*i.qty,0),tax=Math.round(sub*TAX_RATE*100)/100

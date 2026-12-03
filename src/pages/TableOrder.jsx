@@ -4,7 +4,7 @@ import {Plus,Minus} from 'lucide-react'
 import useCollection from '../hooks/useCollection'
 import * as db from '../services/db'
 import {inr,CATEGORIES,TAX_RATE} from '../utils/format'
-import {Field,State,Veg} from '../components/ui'
+import {Field,State,Veg,Logo} from '../components/ui'
 const SK='bb:guest'
 export default function TableOrder(){
   const {no}=useParams(),{data,loading,error}=useCollection('menuItems','name'),[cat,setCat]=useState('All'),[qty,setQty]=useState({})
@@ -17,7 +17,7 @@ export default function TableOrder(){
   const login=e=>{e.preventDefault();if(!name.trim())return setErr('Enter your name');if(!/^[+\d][\d\s-]{8,14}$/.test(phone))return setErr('Enter a valid phone number');const g={name:name.trim(),phone};sessionStorage.setItem(SK,JSON.stringify(g));setGuest(g);setErr('')}
   const submit=async()=>{if(!chosen.length)return setErr('Add at least one item');setErr('');setBusy(true)
     try{const id=await db.placeOrder({customerName:guest.name,phone:guest.phone,email:'',orderType:'Dine-in',tableNumber:String(no),specialInstructions:note,items:chosen,subtotal:sub,tax,total:sub+tax,paymentMethod:'Pay at counter'});setTotal(sub+tax);setPlaced(id)}catch{setErr('Could not place the order. Please try again.')}setBusy(false)}
-  const Brand=<header className="py-8"><p className="font-serif text-xl text-bean">Brew &amp; Bean</p><h1 className="text-4xl mt-1">Table {no}</h1></header>
+  const Brand=<header className="py-8"><Logo h="h-9"/><h1 className="text-4xl mt-1">Table {no}</h1></header>
   if(!guest)return <form onSubmit={login} className="max-w-sm mx-auto px-5 pb-10">{Brand}<p className="text-sm mb-4">Tell us who to bring your order to.</p><div className="space-y-4"><Field label="Your name"><input className="inp" autoComplete="name" value={name} onChange={e=>setName(e.target.value)}/></Field>
     <Field label="Phone number"><input className="inp" inputMode="tel" autoComplete="tel" value={phone} onChange={e=>setPhone(e.target.value)}/></Field>{err&&<p className="text-sm text-red-700">{err}</p>}<button className="btn w-full">See the menu</button></div></form>
   if(placed)return <div className="max-w-md mx-auto px-5 py-20 text-center"><h1 className="text-4xl">Thanks, {guest.name}</h1><p className="mt-4">Table <b>{no}</b> · Order <b>{placed}</b></p><p className="mt-2">Status: <b>{status}</b></p><p className="mt-2 text-sm">Total {inr(total)}. Pay at the counter. This page updates as the kitchen works on it.</p>

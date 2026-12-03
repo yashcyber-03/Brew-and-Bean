@@ -8,6 +8,9 @@ const e=import.meta.env
 export const configured=Boolean(e.VITE_FIREBASE_API_KEY&&e.VITE_FIREBASE_PROJECT_ID)
 const ADMIN_EMAIL=(e.VITE_ADMIN_EMAIL||'').toLowerCase()
 const PASS=e.VITE_ADMIN_PASSWORD||'admin123'
+export const projectId=e.VITE_FIREBASE_PROJECT_ID||''
+export const who=()=>auth?.currentUser?.email||''
+const withTimeout=(p,ms=15000)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('Timed out: the write did not reach Firebase (check rules and project)')),ms))])
 const now=()=>new Date().toISOString()
 const uid=()=>Math.random().toString(36).slice(2,10)
 let fs,auth
@@ -19,11 +22,11 @@ const remote={
   list:async(n,o='createdAt')=>rows(await getDocs(qy(n,o))),
   subscribe:(n,o='createdAt',cb,err)=>onSnapshot(qy(n,o),s=>cb(rows(s)),err),
   get:async(n,id)=>{const d=await getDoc(doc(fs,n,id));return d.exists()?{...d.data(),id:d.id}:null},
-  create:async(n,data)=>addDoc(collection(fs,n),{...data,createdAt:now()}),
+  create:async(n,data)=>withTimeout(addDoc(collection(fs,n),{...data,createdAt:now()})),
   put:(n,id,data)=>setDoc(doc(fs,n,id),data),
   patch:(n,id,data)=>updateDoc(doc(fs,n,id),{...data,updatedAt:now()}),
   remove:(n,id)=>deleteDoc(doc(fs,n,id)),
-  seed:async(n,items)=>{const b=writeBatch(fs);items.forEach(i=>b.set(doc(collection(fs,n)),{...i,createdAt:now()}));return b.commit()},
+  seed:async(n,items)=>{const b=writeBatch(fs);items.forEach(i=>b.set(doc(collection(fs,n)),{...i,createdAt:now()}));return withTimeout(b.commit())},
   login:async(em,p)=>{const c=await signInWithEmailAndPassword(auth,em,p);if(c.user.email.toLowerCase()!==ADMIN_EMAIL){await signOut(auth);throw new Error('not admin')}},
   logout:async()=>{await signOut(auth);location.reload()},
   role:()=>new Promise(r=>{const off=onAuthStateChanged(auth,u=>{off();r(u&&u.email?.toLowerCase()===ADMIN_EMAIL?'admin':null)})})

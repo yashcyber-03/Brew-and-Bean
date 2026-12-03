@@ -3,7 +3,9 @@ import {Link,NavLink,Outlet,useLocation,useNavigate} from 'react-router-dom'
 import {Menu,X,ShoppingBag,Plus,Minus,Instagram,Facebook} from 'lucide-react'
 import {useApp} from '../context/AppContext'
 import {inr,TAX_RATE} from '../utils/format'
-export const HOURS='Mon–Sun, 8:00 am – 10:30 pm', PHONE='+91 00000 00000', ADDRESS='12 Garden Road, Your City, India 000000'
+import {CAFE} from '../config'
+import {Logo} from '../components/ui'
+export const HOURS=CAFE.hours, PHONE=CAFE.phone, ADDRESS=CAFE.address
 const links=[['/','Home'],['/about','About'],['/menu','Menu'],['/gallery','Gallery'],['/contact','Contact']]
 export function Cart({open,onClose}){
   const {cart,setQty}=useApp(),nav=useNavigate(),sub=cart.reduce((s,i)=>s+i.price*i.qty,0)
@@ -23,7 +25,7 @@ export default function SiteLayout(){
   useEffect(()=>{setNav(false);window.scrollTo(0,0)},[pathname])
   return <div className="min-h-screen flex flex-col">
     <header className="sticky top-0 z-40 bg-white/95 border-b border-bean/10"><div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
-      <Link to="/" className="font-serif text-2xl text-bean">Brew &amp; Bean</Link>
+      <Link to="/" aria-label={CAFE.name}><Logo/></Link>
       <nav className="hidden md:flex gap-7 text-sm" aria-label="Main">{links.map(([to,l])=><NavLink key={to} to={to} className={({isActive})=>isActive?'text-bean font-semibold':'hover:text-bean'}>{l}</NavLink>)}</nav>
       <div className="flex items-center gap-3"><Link to="/reserve" className="btn btn-o hidden lg:inline-flex">Reserve a table</Link>
         <button className="btn !py-2.5" onClick={()=>setCart(true)}><ShoppingBag size={16}/>Order now{n>0&&` (${n})`}</button>
@@ -31,10 +33,10 @@ export default function SiteLayout(){
       {nav&&<nav className="md:hidden border-t px-5 py-3 flex flex-col gap-3 bg-white">{[...links,['/reserve','Reserve a table']].map(([to,l])=><Link key={to} to={to}>{l}</Link>)}</nav>}</header>
     <main className="flex-1"><Outlet/></main>
     <footer className="bg-bean text-cream mt-20"><div className="max-w-6xl mx-auto px-5 py-12 grid gap-8 md:grid-cols-4 text-sm">
-      <div><p className="font-serif text-2xl">Brew &amp; Bean</p><p className="mt-2 opacity-80">Good coffee. Great moments.</p></div>
+      <div><p className="font-serif text-2xl">Brew &amp; Bean</p><p className="mt-2 opacity-80">{CAFE.tagline}</p></div>
       <div className="space-y-1">{links.map(([to,l])=><Link key={to} className="block hover:underline" to={to}>{l}</Link>)}</div>
       <div className="space-y-1 opacity-90"><p>{HOURS}</p><p>{ADDRESS}</p><p>{PHONE}</p></div>
-      <div className="flex gap-4"><a aria-label="Instagram" href="https://instagram.com"><Instagram/></a><a aria-label="Facebook" href="https://facebook.com"><Facebook/></a></div></div>
+      <div className="flex gap-4"><a aria-label="Instagram" href={CAFE.instagram} target="_blank" rel="noreferrer"><Instagram/></a><a aria-label="Facebook" href={CAFE.facebook} target="_blank" rel="noreferrer"><Facebook/></a></div></div>
       <p className="text-center text-xs opacity-70 pb-6">© {new Date().getFullYear()} Brew &amp; Bean. All rights reserved.</p></footer>
     <Cart open={cartOpen} onClose={()=>setCart(false)}/></div>
 }
