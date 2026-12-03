@@ -1,7 +1,7 @@
 // Data layer. With Firebase keys in .env it uses Firestore (shared across devices).
 // Without keys it falls back to this browser's localStorage (demo mode, one device only).
 import {initializeApp} from 'firebase/app'
-import {getFirestore,collection,doc,getDocs,getDoc,setDoc,addDoc,updateDoc,deleteDoc,query,orderBy,onSnapshot,writeBatch} from 'firebase/firestore'
+import {initializeFirestore,collection,doc,getDocs,getDoc,setDoc,addDoc,updateDoc,deleteDoc,query,orderBy,onSnapshot,writeBatch} from 'firebase/firestore'
 import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from 'firebase/auth'
 import {SAMPLE_MENU,SAMPLE_GALLERY,newId} from '../utils/format'
 const e=import.meta.env
@@ -11,7 +11,7 @@ const PASS=e.VITE_ADMIN_PASSWORD||'admin123'
 const now=()=>new Date().toISOString()
 const uid=()=>Math.random().toString(36).slice(2,10)
 let fs,auth
-if(configured){const app=initializeApp({apiKey:e.VITE_FIREBASE_API_KEY,authDomain:e.VITE_FIREBASE_AUTH_DOMAIN,projectId:e.VITE_FIREBASE_PROJECT_ID,storageBucket:e.VITE_FIREBASE_STORAGE_BUCKET,messagingSenderId:e.VITE_FIREBASE_MESSAGING_SENDER_ID,appId:e.VITE_FIREBASE_APP_ID});fs=getFirestore(app);auth=getAuth(app)}
+if(configured){const app=initializeApp({apiKey:e.VITE_FIREBASE_API_KEY,authDomain:e.VITE_FIREBASE_AUTH_DOMAIN,projectId:e.VITE_FIREBASE_PROJECT_ID,storageBucket:e.VITE_FIREBASE_STORAGE_BUCKET,messagingSenderId:e.VITE_FIREBASE_MESSAGING_SENDER_ID,appId:e.VITE_FIREBASE_APP_ID});fs=initializeFirestore(app,{experimentalAutoDetectLongPolling:true});auth=getAuth(app)}
 
 const rows=s=>s.docs.map(d=>({...d.data(),id:d.id}))
 const qy=(n,o)=>query(collection(fs,n),orderBy(o,o==='createdAt'?'desc':'asc'))
