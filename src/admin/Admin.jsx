@@ -55,6 +55,19 @@ function GalleryAdmin(){
     <div className="grid grid-cols-2 md:grid-cols-4 gap-3">{data.map(g=><div key={g.id}><img src={g.imageUrl} alt={g.title} className="aspect-square object-cover w-full"/><p className="text-sm mt-1">{g.title} · {g.category}</p>
       <button className="text-sm underline" onClick={async()=>{const n=prompt('New title',g.title);if(n){await db.patch('gallery',g.id,{title:n});reload()}}}>Edit</button> <button className="text-sm underline text-red-700" onClick={()=>confirm('Delete image?')&&db.remove('gallery',g.id).then(reload)}>Delete</button></div>)}</div></div>
 }
+function Payments(){
+  const {data,loading,error}=useCollection('orders',undefined,1),{toast}=useApp(),[q,setQ]=useState(''),[show,setShow]=useState('unpaid')
+  const rows=data.filter(o=>o.status!=='Cancelled'&&(show==='all'||o.paymentStatus!=='Paid')&&`${o.customerName} ${o.phone} ${o.tableNumber||''} ${o.orderId}`.toLowerCase().includes(q.toLowerCase()))
+  const save=async(o,patch,msg)=>{try{await db.patch('orders',o.id,patch);toast(msg)}catch{toast('Could not save payment','err')}}
+  const pay=(o,m)=>save(o,{paymentStatus:'Paid',paidWith:m,paidAt:new Date().toISOString()},`${o.customerName}: ${inr(o.total)} paid by ${m}`)
+  return <div><div className="flex flex-wrap gap-3 mb-4"><input className="inp flex-1 min-w-[200px]" placeholder="Search by name, phone, table or order ID" aria-label="Search orders" value={q} onChange={e=>setQ(e.target.value)}/>
+    <select className="inp !w-auto" aria-label="Filter" value={show} onChange={e=>setShow(e.target.value)}><option value="unpaid">Unpaid only</option><option value="all">All orders</option></select></div>
+    <State loading={loading} error={error} empty={!loading&&!error&&!rows.length} text="No orders to collect payment for."/>
+    <div className="grid md:grid-cols-2 gap-4">{rows.map(o=><div key={o.id} className="border p-4 space-y-2"><div className="flex justify-between gap-2"><p>{o.tableNumber&&<b className="bg-bean text-white px-2 py-0.5 mr-2">Table {o.tableNumber}</b>}<b>{o.customerName}</b></p><span className="text-sm">{o.status}</span></div>
+      <p className="text-sm">{o.phone} · {o.orderId}</p><p className="text-sm">{o.items?.map(i=>`${i.qty}× ${i.name}`).join(', ')}</p><p className="font-serif text-3xl text-bean">{inr(o.total)}</p>
+      {o.paymentStatus==='Paid'?<div className="flex items-center justify-between text-sm"><b className="text-sage">Paid by {o.paidWith}</b><button className="underline" onClick={()=>save(o,{paymentStatus:'Unpaid',paidWith:'',paidAt:''},'Payment undone')}>Undo</button></div>
+      :<div className="flex gap-2 flex-wrap"><span className="text-sm self-center mr-1">Take payment:</span>{['Cash','UPI','Card'].map(m=><button key={m} className="btn !py-2" onClick={()=>pay(o,m)}>{m}</button>)}</div>}</div>)}</div></div>
+}
 function QRAdmin(){
   const [n,setN]=useState(10),[qrs,setQrs]=useState([])
   useEffect(()=>{Promise.all(Array.from({length:n},(_,i)=>QRCode.toDataURL(`${location.origin}/table/${i+1}`,{width:220,margin:1}))).then(setQrs)},[n])
@@ -63,7 +76,8 @@ function QRAdmin(){
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">{qrs.map((q,i)=><div key={i} className="border p-3 text-center break-inside-avoid"><img src={q} alt={`QR code for table ${i+1}`} className="mx-auto"/><p className="font-serif text-xl text-bean mt-1">Table {i+1}</p><p className="text-xs">Scan to order</p></div>)}</div></div>
 }
 const tabs={Overview:<Overview/>,Menu:<MenuAdmin/>,'Table QR':<QRAdmin/>,
- Orders:<Status col="orders" statuses={ORDER_STATUSES} render={o=><><p>{o.tableNumber&&<b className="bg-bean text-white px-2 py-0.5 mr-2">Table {o.tableNumber}</b>}<b>{o.orderId}</b> · {o.orderType} · {inr(o.total)}</p><p>{[o.customerName,o.phone,o.email].filter(Boolean).join(', ')}</p><p>{o.items?.map(i=>`${i.qty}× ${i.name}`).join(', ')}</p>{o.specialInstructions&&<p>Note: {o.specialInstructions}</p>}</>}/>,
+ Orders:<Status col="orders" statuses={ORDER_STATUSES} render={o=><><p>{o.tableNumber&&<b className="bg-bean text-white px-2 py-0.5 mr-2">Table {o.tableNumber}</b>}<b>{o.orderId}</b> · {o.orderType} · {inr(o.total)}</p><p>{[o.customerName,o.phone,o.email].filter(Boolean).join(', ')}</p><p>{o.items?.map(i=>`${i.qty}× ${i.name}`).join(', ')}</p><p>{o.paymentStatus==='Paid'?`Paid by ${o.paidWith}`:'Payment pending'}</p>{o.specialInstructions&&<p>Note: {o.specialInstructions}</p>}</>}/>,
+ Payments:<Payments/>,
  Reservations:<Status col="reservations" statuses={RES_STATUSES} render={r=><><p><b>{r.reservationId}</b> · {r.date} {r.time} · {r.guests} guests</p><p>{r.customerName}, {r.phone}, {r.email}</p>{r.specialRequests&&<p>Note: {r.specialRequests}</p>}</>}/>,
  Gallery:<GalleryAdmin/>,
  Inquiries:<Status col="inquiries" statuses={['New','Resolved']} render={i=><><p><b>{i.subject||'No subject'}</b> from {i.name} ({i.email} {i.phone})</p><p>{i.message}</p></>}/>}
