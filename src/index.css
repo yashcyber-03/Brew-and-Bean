@@ -5,3 +5,21 @@ h1,h2,h3{@apply font-serif text-bean}
 .btn-o{@apply bg-transparent text-bean border border-bean hover:bg-bean hover:text-white}
 .inp{@apply w-full border border-bean/25 bg-white px-3 py-2.5 text-sm focus:border-bean focus:outline-none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+.spin{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.page-in{animation:fadein .35s ease both}@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+a,button{transition:color .2s,background-color .2s,opacity .2s}
+.btn:active{transform:translateY(1px)}
+header nav a:hover{text-decoration:underline;text-underline-offset:6px}
+.dark{color-scheme:dark}
+.dark body{background:#17130f;color:#eadfd0}
+.dark .bg-white{background:#17130f}.dark .bg-white\/95{background:rgba(23,19,15,.95)}
+.dark .bg-cream{background:#211b15}
+.dark h1,.dark h2,.dark h3,.dark .text-bean{color:#e7cfb4}
+.dark .text-ink{color:#eadfd0}
+.dark .inp{background:#211b15;color:#eadfd0;border-color:rgba(231,207,180,.3)}
+.dark .border-bean\/10,.dark .border-bean\/25{border-color:rgba(231,207,180,.2)}
+.dark .btn{background:#c9955f;color:#17130f}.dark .btn:hover{background:#e0b17e}
+.dark .btn-o{background:transparent;color:#e7cfb4;border-color:#e7cfb4}.dark .btn-o:hover{background:#e7cfb4;color:#17130f}
+.dark .bg-bean{background:#0f0c09}
+@media print{header,footer,nav,.no-print,#cookie,#float,#totop,#progress{display:none!important}body{background:#fff!important;color:#000!important}}

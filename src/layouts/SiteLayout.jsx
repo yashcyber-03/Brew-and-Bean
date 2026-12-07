@@ -1,6 +1,8 @@
 import {useEffect,useState} from 'react'
 import {Link,NavLink,Outlet,useLocation,useNavigate} from 'react-router-dom'
-import {Menu,X,ShoppingBag,Plus,Minus,Instagram,Facebook} from 'lucide-react'
+import {Menu,X,ShoppingBag,Plus,Minus,Instagram,Facebook,Search} from 'lucide-react'
+import useCollection from '../hooks/useCollection'
+import {ProgressBar,BackToTop,ThemeToggle,CookieBanner,FloatingContact,SearchModal} from '../components/Extras'
 import {useApp} from '../context/AppContext'
 import {inr,TAX_RATE} from '../utils/format'
 import {CAFE} from '../config'
@@ -20,23 +22,30 @@ export function Cart({open,onClose}){
         <p className="flex justify-between font-semibold text-base"><span>Total</span>{inr(sub*(1+TAX_RATE))}</p>
         <button disabled={!cart.length} className="btn w-full mt-3" onClick={()=>{onClose();nav('/checkout')}}>Checkout</button></div></aside></div>
 }
+function LastUpdated(){
+  const {data}=useCollection('menuItems'),t=data.map(i=>i.updatedAt||i.createdAt).filter(Boolean).sort().pop()
+  return t?<p className="text-center text-xs opacity-70 pb-1">Menu last updated {new Date(t).toLocaleDateString('en-IN',{dateStyle:'long'})}</p>:null
+}
 export default function SiteLayout(){
+  const [search,setSearch]=useState(false)
   const [nav,setNav]=useState(false),[cartOpen,setCart]=useState(false),{cart}=useApp(),{pathname}=useLocation(),n=cart.reduce((s,i)=>s+i.qty,0)
   useEffect(()=>{setNav(false);window.scrollTo(0,0)},[pathname])
   return <div className="min-h-screen flex flex-col">
+    <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[90] focus:bg-white focus:text-bean focus:p-3">Skip to content</a><ProgressBar/>
     <header className="sticky top-0 z-40 bg-white/95 border-b border-bean/10"><div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
       <Link to="/" aria-label={CAFE.name}><Logo/></Link>
       <nav className="hidden md:flex gap-7 text-sm" aria-label="Main">{links.map(([to,l])=><NavLink key={to} to={to} className={({isActive})=>isActive?'text-bean font-semibold':'hover:text-bean'}>{l}</NavLink>)}</nav>
-      <div className="flex items-center gap-3"><Link to="/reserve" className="btn btn-o hidden lg:inline-flex">Reserve a table</Link>
+      <div className="flex items-center gap-1 sm:gap-3"><button aria-label="Search" className="p-2" onClick={()=>setSearch(true)}><Search size={18}/></button><ThemeToggle/><Link to="/reserve" className="btn btn-o hidden lg:inline-flex">Reserve a table</Link>
         <button className="btn !py-2.5" onClick={()=>setCart(true)}><ShoppingBag size={16}/>Order now{n>0&&` (${n})`}</button>
         <button className="md:hidden" aria-label="Toggle menu" onClick={()=>setNav(!nav)}>{nav?<X/>:<Menu/>}</button></div></div>
       {nav&&<nav className="md:hidden border-t px-5 py-3 flex flex-col gap-3 bg-white">{[...links,['/reserve','Reserve a table']].map(([to,l])=><Link key={to} to={to}>{l}</Link>)}</nav>}</header>
-    <main className="flex-1"><Outlet/></main>
+    <main id="main" tabIndex={-1} key={pathname} className="flex-1 outline-none page-in"><Outlet/></main>
     <footer className="bg-bean text-cream mt-20"><div className="max-w-6xl mx-auto px-5 py-12 grid gap-8 md:grid-cols-4 text-sm">
       <div><p className="font-serif text-2xl">Brew &amp; Bean</p><p className="mt-2 opacity-80">{CAFE.tagline}</p></div>
       <div className="space-y-1">{links.map(([to,l])=><Link key={to} className="block hover:underline" to={to}>{l}</Link>)}</div>
       <div className="space-y-1 opacity-90"><p>{HOURS}</p><p>{ADDRESS}</p><p>{PHONE}</p></div>
       <div className="flex gap-4"><a aria-label="Instagram" href={CAFE.instagram} target="_blank" rel="noreferrer"><Instagram/></a><a aria-label="Facebook" href={CAFE.facebook} target="_blank" rel="noreferrer"><Facebook/></a></div></div>
-      <p className="text-center text-xs opacity-70 pb-6">© {new Date().getFullYear()} Brew &amp; Bean. All rights reserved.</p></footer>
-    <Cart open={cartOpen} onClose={()=>setCart(false)}/></div>
+      <LastUpdated/><p className="text-center text-xs opacity-70 pb-6">© {new Date().getFullYear()} Brew &amp; Bean. All rights reserved.</p></footer>
+    <Cart open={cartOpen} onClose={()=>setCart(false)}/>
+    <BackToTop/><FloatingContact phone={PHONE}/><CookieBanner/>{search&&<SearchModal onClose={()=>setSearch(false)}/>}</div>
 }

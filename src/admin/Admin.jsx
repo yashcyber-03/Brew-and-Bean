@@ -1,5 +1,7 @@
 import {useEffect,useState} from 'react'
 import QRCode from 'qrcode'
+import {Eye,EyeOff} from 'lucide-react'
+import {useConfirm} from '../components/Extras'
 import {Link} from 'react-router-dom'
 import {BarChart,Bar,LineChart,Line,XAxis,YAxis,Tooltip,ResponsiveContainer} from 'recharts'
 import {useApp} from '../context/AppContext'
@@ -9,11 +11,11 @@ import {inr,CATEGORIES,GALLERY_CATEGORIES,ORDER_STATUSES,RES_STATUSES,SAMPLE_MEN
 import {State} from '../components/ui'
 const day=t=>t?String(t).slice(0,10):''
 function Login(){
-  const [em,setEm]=useState(''),[p,setP]=useState(''),{toast,setAdmin}=useApp()
+  const [em,setEm]=useState(''),[p,setP]=useState(''),[show,setShow]=useState(false),{toast,setAdmin}=useApp()
   return <div className="min-h-screen grid place-items-center px-5"><form className="w-full max-w-sm space-y-4" onSubmit={async x=>{x.preventDefault();try{await db.login(em,p);setAdmin(true)}catch(err){toast(err.code?`Sign-in failed (${err.code})`:err.message==='not admin'?'This email is not the admin email set in VITE_ADMIN_EMAIL':'Wrong password','err')}}}>
     <h1 className="text-3xl">Admin sign in</h1>
     {db.configured?<input className="inp" type="email" aria-label="Email" placeholder="Owner email" value={em} onChange={x=>setEm(x.target.value)}/>:<p className="text-sm">Demo mode. Password: <b>admin123</b></p>}
-    <input className="inp" type="password" aria-label="Password" placeholder="Password" value={p} onChange={x=>setP(x.target.value)}/><button className="btn w-full">Sign in</button></form></div>
+    <div className="relative"><input className="inp !pr-10" type={show?'text':'password'} aria-label="Password" placeholder="Password" value={p} onChange={x=>setP(x.target.value)}/><button type="button" aria-label={show?'Hide password':'Show password'} className="absolute right-3 top-3" onClick={()=>setShow(!show)}>{show?<EyeOff size={16}/>:<Eye size={16}/>}</button></div><button className="btn w-full">Sign in</button></form></div>
 }
 function Overview(){
   const o=useCollection('orders',undefined,1),r=useCollection('reservations',undefined,1),m=useCollection('menuItems'),active=o.data.filter(x=>x.status!=='Cancelled')
@@ -33,40 +35,43 @@ function Status({col,statuses,render}){
     <select className="inp !w-auto self-start" aria-label="Status" value={x.status} onChange={e=>set(x.id,e.target.value)}>{statuses.map(s=><option key={s}>{s}</option>)}</select></div>)}</div></>
 }
 function MenuAdmin(){
+  const [ask,confirmModal]=useConfirm()
   const {data,loading,error,reload}=useCollection('menuItems','name'),{toast}=useApp(),blank={name:'',description:'',price:'',category:CATEGORIES[0],isAvailable:true,isVegetarian:false,isFeatured:false,imageUrl:''}
   const [f,setF]=useState(blank),[file,setFile]=useState(null),[editing,setEditing]=useState(null),[busy,setBusy]=useState(false)
   const save=async e=>{e.preventDefault();setBusy(true);try{let imageUrl=f.imageUrl;if(file)imageUrl=await db.uploadImage('menu',file);const {id,...rest}={...f,imageUrl,price:Number(f.price)}
     editing?await db.patch('menuItems',editing,rest):await db.create('menuItems',rest);toast('Menu saved');setF(blank);setFile(null);setEditing(null);reload()}catch{toast('Could not save item','err')}setBusy(false)}
   const chk=k=><label className="text-sm flex gap-1"><input type="checkbox" checked={f[k]} onChange={e=>setF({...f,[k]:e.target.checked})}/>{k.replace('is','')}</label>
-  return <div><form onSubmit={save} className="border p-4 grid sm:grid-cols-2 gap-3 mb-6"><input required className="inp" placeholder="Name" value={f.name} onChange={e=>setF({...f,name:e.target.value})}/><input required type="number" min="0" className="inp" placeholder="Price (INR)" value={f.price} onChange={e=>setF({...f,price:e.target.value})}/>
+  return <div>{confirmModal}<form onSubmit={save} className="border p-4 grid sm:grid-cols-2 gap-3 mb-6"><input required className="inp" placeholder="Name" value={f.name} onChange={e=>setF({...f,name:e.target.value})}/><input required type="number" min="0" className="inp" placeholder="Price (INR)" value={f.price} onChange={e=>setF({...f,price:e.target.value})}/>
     <input className="inp sm:col-span-2" placeholder="Description" value={f.description} onChange={e=>setF({...f,description:e.target.value})}/><select className="inp" value={f.category} onChange={e=>setF({...f,category:e.target.value})}>{CATEGORIES.map(c=><option key={c}>{c}</option>)}</select>
     <input type="file" accept="image/*" onChange={e=>setFile(e.target.files[0])} aria-label="Image"/><div className="flex gap-4">{chk('isAvailable')}{chk('isVegetarian')}{chk('isFeatured')}</div><button className="btn" disabled={busy}>{editing?'Save changes':'Add item'}</button></form>
     {!data.length&&!loading&&!error&&<button className="btn btn-o mb-4" onClick={async()=>{try{await db.seed('menuItems',SAMPLE_MENU);toast('Sample menu added');reload()}catch(e){toast(`Could not add items (${e.code||e.message}). Check your Firestore rules and admin email.`,'err')}}}>Load sample menu</button>}
     <State loading={loading} error={error}/><div className="divide-y">{data.map(i=><div key={i.id} className="py-3 flex items-center gap-3"><img src={i.imageUrl} alt="" className="w-14 h-14 object-cover"/><div className="flex-1 text-sm"><b>{i.name}</b> · {inr(i.price)} · {i.category}</div>
       <button className="text-sm underline" onClick={()=>db.patch('menuItems',i.id,{isAvailable:!i.isAvailable}).then(reload)}>{i.isAvailable?'Mark out of stock':'Mark available'}</button>
       <button className="text-sm underline" onClick={()=>{setF(i);setEditing(i.id);window.scrollTo(0,0)}}>Edit</button>
-      <button className="text-sm underline text-red-700" onClick={()=>confirm(`Delete ${i.name}?`)&&db.remove('menuItems',i.id).then(reload)}>Delete</button></div>)}</div></div>
+      <button className="text-sm underline text-red-700" onClick={()=>ask(`Delete ${i.name}?`,()=>db.remove('menuItems',i.id).then(reload))}>Delete</button></div>)}</div></div>
 }
 function GalleryAdmin(){
+  const [ask,confirmModal]=useConfirm()
   const {data,loading,error,reload}=useCollection('gallery'),{toast}=useApp(),[t,setT]=useState(''),[c,setC]=useState(GALLERY_CATEGORIES[0]),[file,setFile]=useState(null)
-  return <div><form className="border p-4 flex flex-wrap gap-3 mb-6" onSubmit={async e=>{e.preventDefault();if(!file)return toast('Choose an image','err');try{await db.create('gallery',{title:t||'Untitled',category:c,imageUrl:await db.uploadImage('gallery',file)});toast('Image added');setT('');setFile(null);reload()}catch{toast('Upload failed','err')}}}>
+  return <div>{confirmModal}<form className="border p-4 flex flex-wrap gap-3 mb-6" onSubmit={async e=>{e.preventDefault();if(!file)return toast('Choose an image','err');try{await db.create('gallery',{title:t||'Untitled',category:c,imageUrl:await db.uploadImage('gallery',file)});toast('Image added');setT('');setFile(null);reload()}catch{toast('Upload failed','err')}}}>
     <input className="inp !w-auto" placeholder="Title" value={t} onChange={e=>setT(e.target.value)}/><select className="inp !w-auto" value={c} onChange={e=>setC(e.target.value)}>{GALLERY_CATEGORIES.map(x=><option key={x}>{x}</option>)}</select><input type="file" accept="image/*" onChange={e=>setFile(e.target.files[0])}/><button className="btn">Upload</button></form>
     {!data.length&&!loading&&!error&&<button className="btn btn-o mb-4" onClick={async()=>{try{await db.seed('gallery',SAMPLE_GALLERY);toast('Sample photos added');reload()}catch(e){toast(`Could not add photos (${e.code||e.message}). Check your Firestore rules and admin email.`,'err')}}}>Load sample photos</button>}<State loading={loading} error={error}/>
     <div className="grid grid-cols-2 md:grid-cols-4 gap-3">{data.map(g=><div key={g.id}><img src={g.imageUrl} alt={g.title} className="aspect-square object-cover w-full"/><p className="text-sm mt-1">{g.title} · {g.category}</p>
-      <button className="text-sm underline" onClick={async()=>{const n=prompt('New title',g.title);if(n){await db.patch('gallery',g.id,{title:n});reload()}}}>Edit</button> <button className="text-sm underline text-red-700" onClick={()=>confirm('Delete image?')&&db.remove('gallery',g.id).then(reload)}>Delete</button></div>)}</div></div>
+      <button className="text-sm underline" onClick={async()=>{const n=prompt('New title',g.title);if(n){await db.patch('gallery',g.id,{title:n});reload()}}}>Edit</button> <button className="text-sm underline text-red-700" onClick={()=>ask('Delete this image?',()=>db.remove('gallery',g.id).then(reload))}>Delete</button></div>)}</div></div>
 }
 function Payments(){
+  const [ask,confirmModal]=useConfirm()
   const {data,loading,error}=useCollection('orders',undefined,1),{toast}=useApp(),[q,setQ]=useState(''),[show,setShow]=useState('unpaid')
   const rows=data.filter(o=>o.status!=='Cancelled'&&(show==='all'||o.paymentStatus!=='Paid')&&`${o.customerName} ${o.phone} ${o.tableNumber||''} ${o.orderId}`.toLowerCase().includes(q.toLowerCase()))
   const save=async(o,patch,msg)=>{try{await db.patch('orders',o.id,patch);toast(msg)}catch{toast('Could not save payment','err')}}
   const pay=(o,m)=>save(o,{paymentStatus:'Paid',paidWith:m,paidAt:new Date().toISOString()},`${o.customerName}: ${inr(o.total)} paid by ${m}`)
-  return <div><div className="flex flex-wrap gap-3 mb-4"><input className="inp flex-1 min-w-[200px]" placeholder="Search by name, phone, table or order ID" aria-label="Search orders" value={q} onChange={e=>setQ(e.target.value)}/>
+  return <div>{confirmModal}<div className="flex flex-wrap gap-3 mb-4"><input className="inp flex-1 min-w-[200px]" placeholder="Search by name, phone, table or order ID" aria-label="Search orders" value={q} onChange={e=>setQ(e.target.value)}/>
     <select className="inp !w-auto" aria-label="Filter" value={show} onChange={e=>setShow(e.target.value)}><option value="unpaid">Unpaid only</option><option value="all">All orders</option></select></div>
     <State loading={loading} error={error} empty={!loading&&!error&&!rows.length} text="No orders to collect payment for."/>
     <div className="grid md:grid-cols-2 gap-4">{rows.map(o=><div key={o.id} className="border p-4 space-y-2"><div className="flex justify-between gap-2"><p>{o.tableNumber&&<b className="bg-bean text-white px-2 py-0.5 mr-2">Table {o.tableNumber}</b>}<b>{o.customerName}</b></p><span className="text-sm">{o.status}</span></div>
       <p className="text-sm">{o.phone} · {o.orderId}</p><p className="text-sm">{o.items?.map(i=>`${i.qty}× ${i.name}`).join(', ')}</p><p className="font-serif text-3xl text-bean">{inr(o.total)}</p>
       {o.paymentStatus==='Paid'?<div className="flex items-center justify-between text-sm"><b className="text-sage">Paid by {o.paidWith}</b><button className="underline" onClick={()=>save(o,{paymentStatus:'Unpaid',paidWith:'',paidAt:''},'Payment undone')}>Undo</button></div>
-      :<div className="flex gap-2 flex-wrap"><span className="text-sm self-center mr-1">Take payment:</span>{['Cash','UPI','Card'].map(m=><button key={m} className="btn !py-2" onClick={()=>pay(o,m)}>{m}</button>)}</div>}</div>)}</div></div>
+      :<div className="flex gap-2 flex-wrap"><span className="text-sm self-center mr-1">Take payment:</span>{['Cash','UPI','Card'].map(m=><button key={m} className="btn !py-2" onClick={()=>ask(`Collect ${inr(o.total)} from ${o.customerName} by ${m}?`,()=>pay(o,m))}>{m}</button>)}</div>}</div>)}</div></div>
 }
 function History(){
   const {data,loading,error}=useCollection('orders',undefined,1),[q,setQ]=useState(''),[range,setRange]=useState('7'),[st,setSt]=useState('all'),[pay,setPay]=useState('all')
@@ -89,13 +94,13 @@ function History(){
 }
 function QRAdmin(){
   const [n,setN]=useState(10),[qrs,setQrs]=useState([])
-  useEffect(()=>{Promise.all(Array.from({length:n},(_,i)=>QRCode.toDataURL(`${location.origin}/table/${i+1}`,{width:220,margin:1}))).then(setQrs)},[n])
+  useEffect(()=>{Promise.all(Array.from({length:n},(_,i)=>QRCode.toDataURL(`${location.origin}/table/${i+1}?utm_source=qr&utm_medium=table&utm_campaign=table-${i+1}`,{width:220,margin:1}))).then(setQrs)},[n])
   return <div><div className="flex items-center gap-3 mb-4 print:hidden"><label className="text-sm">Number of tables <input type="number" min="1" max="60" className="inp !w-20 ml-2" value={n} onChange={e=>setN(Math.min(60,Math.max(1,Number(e.target.value)||1)))}/></label><button className="btn" onClick={()=>window.print()}>Print QR codes</button></div>
     <p className="text-sm mb-4 print:hidden">Each code opens the ordering page for that table on this site's address.</p>
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">{qrs.map((q,i)=><div key={i} className="border p-3 text-center break-inside-avoid"><img src={q} alt={`QR code for table ${i+1}`} className="mx-auto"/><p className="font-serif text-xl text-bean mt-1">Table {i+1}</p><p className="text-xs">Scan to order</p></div>)}</div></div>
 }
 const tabs={Overview:<Overview/>,Menu:<MenuAdmin/>,'Table QR':<QRAdmin/>,
- Orders:<Status col="orders" statuses={ORDER_STATUSES} render={o=><><p>{o.tableNumber&&<b className="bg-bean text-white px-2 py-0.5 mr-2">Table {o.tableNumber}</b>}<b>{o.orderId}</b> · {o.orderType} · {inr(o.total)}</p><p>{[o.customerName,o.phone,o.email].filter(Boolean).join(', ')}</p><p>{o.items?.map(i=>`${i.qty}× ${i.name}`).join(', ')}</p><p>{o.paymentStatus==='Paid'?`Paid by ${o.paidWith}`:'Payment pending'}</p>{o.specialInstructions&&<p>Note: {o.specialInstructions}</p>}</>}/>,
+ Orders:<Status col="orders" statuses={ORDER_STATUSES} render={o=><><p>{o.tableNumber&&<b className="bg-bean text-white px-2 py-0.5 mr-2">Table {o.tableNumber}</b>}<b>{o.orderId}</b> · {o.orderType} · {inr(o.total)}</p><p>{[o.customerName,o.phone,o.email].filter(Boolean).join(', ')}</p><p>{o.items?.map(i=>`${i.qty}× ${i.name}`).join(', ')}</p>{o.utm?.source&&<p>Source: {o.utm.source}{o.utm.campaign?` / ${o.utm.campaign}`:''}</p>}<p>{o.paymentStatus==='Paid'?`Paid by ${o.paidWith}`:'Payment pending'}</p>{o.specialInstructions&&<p>Note: {o.specialInstructions}</p>}</>}/>,
  Payments:<Payments/>,
  History:<History/>,
  Reservations:<Status col="reservations" statuses={RES_STATUSES} render={r=><><p><b>{r.reservationId}</b> · {r.date} {r.time} · {r.guests} guests</p><p>{r.customerName}, {r.phone}, {r.email}</p>{r.specialRequests&&<p>Note: {r.specialRequests}</p>}</>}/>,

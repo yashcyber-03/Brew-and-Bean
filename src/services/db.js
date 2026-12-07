@@ -4,6 +4,7 @@ import {initializeApp} from 'firebase/app'
 import {initializeFirestore,collection,doc,getDocs,getDoc,setDoc,addDoc,updateDoc,deleteDoc,query,orderBy,onSnapshot,writeBatch} from 'firebase/firestore'
 import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from 'firebase/auth'
 import {SAMPLE_MENU,SAMPLE_GALLERY,newId} from '../utils/format'
+import {getUtm} from '../utils/utm'
 const e=import.meta.env
 export const configured=Boolean(e.VITE_FIREBASE_API_KEY&&e.VITE_FIREBASE_PROJECT_ID)
 const ADMIN_EMAIL=(e.VITE_ADMIN_EMAIL||'').toLowerCase()
@@ -11,6 +12,7 @@ const PASS=e.VITE_ADMIN_PASSWORD||'admin123'
 export const projectId=e.VITE_FIREBASE_PROJECT_ID||''
 export const who=()=>auth?.currentUser?.email||''
 const withTimeout=(p,ms=15000)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('Timed out: the write did not reach Firebase (check rules and project)')),ms))])
+const withUtm=o=>{const u=getUtm();return u?{...o,utm:u}:o}
 const now=()=>new Date().toISOString()
 const uid=()=>Math.random().toString(36).slice(2,10)
 let fs,auth
@@ -51,9 +53,9 @@ const local={
 const B=configured?remote:local
 export const list=(...a)=>B.list(...a), subscribe=(...a)=>B.subscribe(...a), create=(...a)=>B.create(...a), patch=(...a)=>B.patch(...a), remove=(...a)=>B.remove(...a), seed=(...a)=>B.seed(...a)
 export const getOrder=id=>B.get('orders',id), login=(...a)=>B.login(...a), logout=()=>B.logout(), getRole=()=>B.role()
-export const placeOrder=async o=>{const orderId=newId('BB');await B.put('orders',orderId,{...o,orderId,status:'Pending',createdAt:now()});return orderId}
-export const placeReservation=async r=>{const reservationId=newId('RS');await B.put('reservations',reservationId,{...r,reservationId,status:'Pending',createdAt:now()});return reservationId}
-export const sendInquiry=i=>create('inquiries',{...i,status:'New'})
+export const placeOrder=async o=>{const orderId=newId('BB');await B.put('orders',orderId,withUtm({...o,orderId,status:'Pending',createdAt:now()}));return orderId}
+export const placeReservation=async r=>{const reservationId=newId('RS');await B.put('reservations',reservationId,withUtm({...r,reservationId,status:'Pending',createdAt:now()}));return reservationId}
+export const sendInquiry=i=>create('inquiries',withUtm({...i,status:'New'}))
 // Resized image stored as a small data URL inside the document (no Firebase Storage needed).
 export const uploadImage=(_f,file)=>new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file)
   img.onload=()=>{const s=Math.min(1,640/img.width),c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.6))}

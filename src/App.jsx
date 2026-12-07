@@ -1,9 +1,13 @@
+import {useEffect} from 'react'
 import {Routes,Route} from 'react-router-dom'
+import {captureUtm} from './utils/utm'
 import SiteLayout from './layouts/SiteLayout'
-import {Home,MenuPage,About,Gallery,Contact,Reserve,Checkout,Confirmation} from './pages/Pages'
+import {MenuPage,About,Gallery,Contact,Reserve,Checkout,Confirmation} from './pages/Pages'
+import Home from './pages/Home'
 import Admin from './admin/Admin'
 import TableOrder from './pages/TableOrder'
 export default function App(){
+  useEffect(()=>{captureUtm()},[])
   return <Routes>
     <Route path="/admin/*" element={<Admin/>}/>
     <Route path="/table/:no" element={<TableOrder/>}/>
