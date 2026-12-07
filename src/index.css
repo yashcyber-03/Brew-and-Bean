@@ -23,3 +23,5 @@ header nav a:hover{text-decoration:underline;text-underline-offset:6px}
 .dark .btn-o{background:transparent;color:#e7cfb4;border-color:#e7cfb4}.dark .btn-o:hover{background:#e7cfb4;color:#17130f}
 .dark .bg-bean{background:#0f0c09}
 @media print{header,footer,nav,.no-print,#cookie,#float,#totop,#progress{display:none!important}body{background:#fff!important;color:#000!important}}
+html,body{max-width:100%;overflow-x:clip}img,iframe{max-width:100%}
+button[class*="border-bean"]:hover{background-color:rgb(75 46 32 / .08)}

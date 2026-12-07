@@ -1,3 +1,4 @@
+import usePageMeta from '../hooks/usePageMeta'
 import {useEffect,useMemo,useState} from 'react'
 import {Link,useNavigate,useParams,useLocation,useSearchParams} from 'react-router-dom'
 import {motion} from 'framer-motion'
@@ -18,6 +19,7 @@ export function Item({i}){const {add}=useApp();return <article className={`group
   <div className="pt-3 flex justify-between gap-3"><div><h3 className="text-xl">{i.name}</h3><p className="text-sm mt-1">{i.description}</p><p className="text-xs mt-2 flex gap-3 text-bean/70">{i.category}{i.isVegetarian&&<Veg/>}{!i.isAvailable&&<b>Out of stock</b>}</p></div>
   <div className="text-right shrink-0"><p className="font-semibold">{inr(i.price)}</p><button className="btn !px-3 !py-1.5 mt-2" disabled={!i.isAvailable} onClick={()=>add(i)}>Add</button></div></div></article>}
 export function MenuPage(){
+  usePageMeta('Menu','Browse our coffee, tea, breakfast, sandwiches, burgers, pizza and desserts with prices in INR.')
   const {data,loading,error}=useCollection('menuItems','name'),[cat,setCat]=useState('All'),[sp]=useSearchParams(),[q,setQ]=useState(sp.get('q')||''),[sort,setSort]=useState('')
   useEffect(()=>{setQ(sp.get('q')||'')},[sp])
   const items=useMemo(()=>{let r=data.filter(i=>(cat==='All'||i.category===cat)&&(i.name+i.description).toLowerCase().includes(q.toLowerCase()));if(sort)r=[...r].sort((a,b)=>sort==='asc'?a.price-b.price:b.price-a.price);return r},[data,cat,q,sort])
@@ -28,10 +30,11 @@ export function MenuPage(){
     <State loading={loading} error={error} empty={!loading&&!error&&!items.length} text="No items match. Try another category or search."/>
     <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 mt-4">{items.map(i=><Item key={i.id} i={i}/>)}</div></div></>
 }
-export const About=()=><><Head title="Our story" sub="Placeholder copy for the café owner to customise."/><div className="max-w-6xl mx-auto px-5 grid md:grid-cols-2 gap-10">
+export function About(){usePageMeta('About','The story, philosophy and team behind Brew & Bean.');return <><Head title="Our story" sub="How a neighbourhood room became a favourite corner."/><div className="max-w-6xl mx-auto px-5 grid md:grid-cols-2 gap-10">
   <img src={ABOUT} alt="Café interior" className="w-full object-cover"/><div className="space-y-4"><h2 className="text-2xl">Philosophy</h2><p>Coffee should taste like where it came from, and food should taste like someone cared. We keep the menu short and the standards high.</p><h2 className="text-2xl">Quality</h2><p>Beans are roasted in small batches, milk is local and every plate is cooked to order.</p><h2 className="text-2xl">The room</h2><p>Warm wood, soft light and window seats made for long conversations.</p></div></div>
-  <div className="max-w-6xl mx-auto px-5 mt-16"><h2 className="text-3xl mb-6">The team</h2><div className="grid sm:grid-cols-3 gap-6">{[['Head Barista','Name Surname'],['Head Chef','Name Surname'],['Café Manager','Name Surname']].map(([r,n])=><div key={r} className="border-t border-bean pt-3"><p className="font-serif text-xl text-bean">{n}</p><p className="text-sm">{r}</p></div>)}</div></div></>
+  <div className="max-w-6xl mx-auto px-5 mt-16"><h2 className="text-3xl mb-6">The team</h2><div className="grid sm:grid-cols-3 gap-6">{[['Head Barista','Name Surname'],['Head Chef','Name Surname'],['Café Manager','Name Surname']].map(([r,n])=><div key={r} className="border-t border-bean pt-3"><p className="font-serif text-xl text-bean">{n}</p><p className="text-sm">{r}</p></div>)}</div></div></>}
 export function Gallery(){
+  usePageMeta('Gallery','Photos of our café, coffee, food, desserts and events.')
   const {data,loading,error}=useCollection('gallery'),[cat,setCat]=useState('All'),[big,setBig]=useState(null),shown=data.filter(g=>cat==='All'||g.category===cat)
   return <><Head title="Gallery"/><div className="max-w-6xl mx-auto px-5"><div className="flex gap-2 overflow-x-auto pb-4">{['All',...GALLERY_CATEGORIES].map(c=><button key={c} onClick={()=>setCat(c)} className={`px-4 py-2 text-sm whitespace-nowrap border ${cat===c?'bg-bean text-white border-bean':'border-bean/25'}`}>{c}</button>)}</div>
     <State loading={loading} error={error} empty={!loading&&!error&&!shown.length} text="No photos in this category yet."/>
@@ -48,6 +51,7 @@ function useForm(init,validate,submit,okMsg){
 const phoneOk=p=>/^[+\d][\d\s-]{8,14}$/.test(p), emailOk=e=>/^\S+@\S+\.\S+$/.test(e)
 const baseCheck=v=>{const e={};if(!v.customerName?.trim())e.customerName='Enter your name';if(!phoneOk(v.phone))e.phone='Enter a valid phone number';if(!emailOk(v.email))e.email='Enter a valid email';return e}
 export function Reserve(){
+  usePageMeta('Reserve a table','Request a table at Brew & Bean. Staff confirm every booking.')
   const f=useForm({customerName:'',phone:'',email:'',date:'',time:'',guests:2,specialRequests:''},v=>{const e=baseCheck(v);if(!v.date||v.date<today())e.date='Choose today or a future date';if(!v.time)e.time='Choose a time';return e},
     v=>db.placeReservation({...v,guests:Number(v.guests)}),id=>`Request ${id} received. It stays pending until our staff confirm it.`)
   return <><Head title="Reserve a table" sub="Your request is pending until café staff confirm it."/>{f.done?<Done f={f} title="Request received"/>:<form onSubmit={f.go} className="max-w-xl mx-auto px-5 grid gap-4 sm:grid-cols-2"><Notice f={f}/>
@@ -59,14 +63,16 @@ export function Reserve(){
     <button className="btn sm:col-span-2" disabled={f.busy}>{f.busy?'Sending…':'Request reservation'}</button></form>}</>
 }
 export function Contact(){
+  usePageMeta('Contact','Address, opening hours, phone and a contact form for Brew & Bean.')
   const f=useForm({name:'',email:'',phone:'',subject:'',message:''},v=>{const e={};if(!v.name.trim())e.name='Enter your name';if(!emailOk(v.email))e.email='Enter a valid email';if(!v.message.trim())e.message='Write a message';return e},v=>db.sendInquiry(v),()=>'Message sent. We will reply soon.')
   return <><Head title="Contact"/><div className="max-w-6xl mx-auto px-5 grid md:grid-cols-2 gap-10">{f.done?<Done f={f} title="Message sent"/>:<form onSubmit={f.go} className="grid gap-4"><Notice f={f}/>
     <Field label="Name" error={f.err.name}><input className="inp" value={f.v.name} onChange={f.set('name')}/></Field><Field label="Email" error={f.err.email}><input className="inp" value={f.v.email} onChange={f.set('email')}/></Field>
     <Field label="Phone"><input className="inp" value={f.v.phone} onChange={f.set('phone')}/></Field><Field label="Subject"><input className="inp" value={f.v.subject} onChange={f.set('subject')}/></Field>
     <Field label="Message" error={f.err.message}><textarea rows="5" className="inp" value={f.v.message} onChange={f.set('message')}/></Field><button className="btn" disabled={f.busy}>{f.busy?'Sending…':'Send message'}</button></form>}
-    <div className="space-y-3"><p className="flex gap-2"><MapPin size={18}/>{ADDRESS} <CopyButton text={ADDRESS} label="Copy address"/></p><p className="flex gap-2"><Clock size={18}/>{HOURS}</p><p className="flex gap-2"><Phone size={18}/>{PHONE}</p><iframe title="Map" className="w-full h-64 border-0 bg-cream" loading="lazy" src={mapSrc}/></div></div><div className="max-w-3xl mx-auto px-5 mt-16"><h2 className="text-3xl mb-4">Questions</h2><FAQ items={FAQS}/></div></>
+    <div className="space-y-3"><p className="flex gap-2"><MapPin size={18}/>{ADDRESS} <CopyButton text={ADDRESS} label="Copy address"/></p><p className="flex gap-2"><Clock size={18}/>{HOURS}</p><a className="flex gap-2 hover:underline" href={`tel:${PHONE.replace(/\s/g,'')}`}><Phone size={18}/>{PHONE}</a><iframe title="Map" className="w-full h-64 border-0 bg-cream" loading="lazy" src={mapSrc}/></div></div><div className="max-w-3xl mx-auto px-5 mt-16"><h2 className="text-3xl mb-4">Questions</h2><FAQ items={FAQS}/></div></>
 }
 export function Checkout(){
+  usePageMeta('Checkout','Review your order and check out at Brew & Bean.')
   const {cart,clear}=useApp(),nav=useNavigate(),sub=cart.reduce((s,i)=>s+i.price*i.qty,0),tax=Math.round(sub*TAX_RATE*100)/100
   const f=useForm({customerName:'',phone:'',orderType:'Pickup',specialInstructions:''},v=>{const e=baseCheck({...v,email:'a@b.co'});delete e.email;return e},
     async v=>{const id=await db.placeOrder({...v,items:cart,subtotal:sub,tax,total:sub+tax,paymentMethod:'Pay at counter'});clear();nav(`/confirmation/${id}`,{state:{total:sub+tax}});return id},id=>`Order ${id} placed`)
@@ -79,6 +85,7 @@ export function Checkout(){
     <button className="btn" disabled={f.busy}>{f.busy?'Placing order…':'Place order'}</button></form></>
 }
 export function Confirmation(){
+  usePageMeta('Order received','Your order has been placed.')
   const {id}=useParams(),{state}=useLocation()
   return <div className="max-w-xl mx-auto px-5 py-24 text-center"><h1 className="text-4xl">Order received</h1><p className="mt-4">Your order ID is <b>{id}</b> <CopyButton text={id}/>.{state?.total&&<> Total to pay at the counter: <b>{inr(state.total)}</b>.</>}</p><p className="mt-2 text-sm">Keep this ID handy when you collect your order.</p><Link to="/menu" className="btn mt-8">Back to menu</Link> <button className="btn btn-o mt-8 ml-2 no-print" onClick={()=>window.print()}>Print</button></div>
 }

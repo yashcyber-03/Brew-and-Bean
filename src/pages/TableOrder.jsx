@@ -1,3 +1,4 @@
+import usePageMeta from '../hooks/usePageMeta'
 import {useEffect,useMemo,useState} from 'react'
 import {useParams} from 'react-router-dom'
 import {Plus,Minus} from 'lucide-react'
@@ -8,6 +9,7 @@ import {Field,State,Veg,Logo} from '../components/ui'
 import {CopyButton,useConfirm} from '../components/Extras'
 const SK='bb:guest'
 export default function TableOrder(){
+  usePageMeta('Order from your table','Order food and drinks from your table at Brew & Bean.')
   const [ask,confirmModal]=useConfirm()
   const {no}=useParams(),{data,loading,error}=useCollection('menuItems','name'),[cat,setCat]=useState('All'),[qty,setQty]=useState({})
   const [guest,setGuest]=useState(()=>{try{return JSON.parse(sessionStorage.getItem(SK))}catch{return null}}),[name,setName]=useState(''),[phone,setPhone]=useState('')

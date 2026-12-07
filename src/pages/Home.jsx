@@ -1,3 +1,4 @@
+import usePageMeta from '../hooks/usePageMeta'
 import {useRef} from 'react'
 import {Link} from 'react-router-dom'
 import {motion,useScroll,useTransform,useMotionValueEvent} from 'framer-motion'
@@ -85,6 +86,7 @@ function Story(){
 }
 
 export default function Home(){
+  usePageMeta('','Brew & Bean: freshly brewed coffee, breakfast, burgers, pizza and desserts. Order online or reserve a table.')
   const {data,loading,error}=useCollection('menuItems'),feat=data.filter(i=>i.isFeatured&&i.isAvailable).slice(0,3)
   return <>
     <Hero/><Story/>
@@ -95,7 +97,7 @@ export default function Home(){
     <section className="bg-bean text-cream py-24"><div className="max-w-6xl mx-auto px-5 grid md:grid-cols-2 gap-10 items-center">
       <div><h2 className={`${HEADLINE} !text-cream !text-[clamp(2.5rem,7vw,5.5rem)]`}>Your table<br/>is waiting.</h2>
         <div className="mt-8 flex gap-3 flex-wrap"><Link to="/reserve" className="btn !bg-cream !text-bean">Reserve a table</Link><Link to="/menu" className="btn btn-o !text-cream !border-cream hover:!bg-cream hover:!text-bean">Order now</Link></div>
-        <div className="mt-10 space-y-2 text-sm"><p className="flex gap-2"><MapPin size={18}/>{ADDRESS}</p><p className="flex gap-2"><Clock size={18}/>{HOURS}</p><p className="flex gap-2"><Phone size={18}/>{PHONE}</p></div></div>
+        <div className="mt-10 space-y-2 text-sm"><p className="flex gap-2"><MapPin size={18}/>{ADDRESS}</p><p className="flex gap-2"><Clock size={18}/>{HOURS}</p><a className="flex gap-2 hover:underline" href={`tel:${PHONE.replace(/\s/g,'')}`}><Phone size={18}/>{PHONE}</a></div></div>
       <iframe title="Map" className="w-full h-72 border-0 bg-cream" loading="lazy" src="https://www.google.com/maps?q=cafe&output=embed"/></div></section>
   </>
 }

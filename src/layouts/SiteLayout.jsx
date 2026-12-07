@@ -41,9 +41,9 @@ export default function SiteLayout(){
       {nav&&<nav className="md:hidden border-t px-5 py-3 flex flex-col gap-3 bg-white">{[...links,['/reserve','Reserve a table']].map(([to,l])=><Link key={to} to={to}>{l}</Link>)}</nav>}</header>
     <main id="main" tabIndex={-1} key={pathname} className="flex-1 outline-none page-in"><Outlet/></main>
     <footer className="bg-bean text-cream mt-20"><div className="max-w-6xl mx-auto px-5 py-12 grid gap-8 md:grid-cols-4 text-sm">
-      <div><p className="font-serif text-2xl">Brew &amp; Bean</p><p className="mt-2 opacity-80">{CAFE.tagline}</p></div>
+      <div><Link to="/" className="font-serif text-2xl block">Brew &amp; Bean</Link><p className="mt-2 opacity-80">{CAFE.tagline}</p></div>
       <div className="space-y-1">{links.map(([to,l])=><Link key={to} className="block hover:underline" to={to}>{l}</Link>)}</div>
-      <div className="space-y-1 opacity-90"><p>{HOURS}</p><p>{ADDRESS}</p><p>{PHONE}</p></div>
+      <div className="space-y-1 opacity-90"><p>{HOURS}</p><a className="block hover:underline" target="_blank" rel="noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ADDRESS)}`}>{ADDRESS}</a><a className="block hover:underline" href={`tel:${PHONE.replace(/\s/g,'')}`}>{PHONE}</a><a className="block hover:underline" href={`mailto:${CAFE.email}`}>{CAFE.email}</a></div>
       <div className="flex gap-4"><a aria-label="Instagram" href={CAFE.instagram} target="_blank" rel="noreferrer"><Instagram/></a><a aria-label="Facebook" href={CAFE.facebook} target="_blank" rel="noreferrer"><Facebook/></a></div></div>
       <LastUpdated/><p className="text-center text-xs opacity-70 pb-6">© {new Date().getFullYear()} Brew &amp; Bean. All rights reserved.</p></footer>
     <Cart open={cartOpen} onClose={()=>setCart(false)}/>
