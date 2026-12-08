@@ -20,3 +20,6 @@ Open `yourapp.vercel.app/admin` → Table QR → print the codes and put one on 
 
 ## Customise
 Address, phone, hours: `src/layouts/SiteLayout.jsx`. Page copy and map: `src/pages/Pages.jsx`. Tax: `VITE_TAX_RATE`.
+
+## Site details and extras
+Phone, email, address, hours, social links and map location live in `src/config.js`; edit that one file with the café's real details. Included extras: dark mode, site search (opens the menu with the query), cookie notice, back-to-top, scroll progress bar, skip link, print styles, FAQ, floating call button, custom 404 and per-page titles and descriptions. UTM tags in a link (for example from a QR code) are saved with each order, reservation and inquiry.
