@@ -7,9 +7,10 @@ import Home from './pages/Home'
 import Admin from './admin/Admin'
 import TableOrder from './pages/TableOrder'
 import NotFound from './pages/NotFound'
+import Splash from './components/Splash'
 export default function App(){
   useEffect(()=>{captureUtm()},[])
-  return <Routes>
+  return <><Splash/><Routes>
     <Route path="/admin/*" element={<Admin/>}/>
     <Route path="/table/:no" element={<TableOrder/>}/>
     <Route element={<SiteLayout/>}>
@@ -17,5 +18,5 @@ export default function App(){
       <Route path="/gallery" element={<Gallery/>}/><Route path="/contact" element={<Contact/>}/><Route path="/reserve" element={<Reserve/>}/>
       <Route path="/checkout" element={<Checkout/>}/><Route path="/confirmation/:id" element={<Confirmation/>}/>
       <Route path="*" element={<NotFound/>}/>
-    </Route></Routes>
+    </Route></Routes></>
 }
