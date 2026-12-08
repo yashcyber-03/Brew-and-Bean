@@ -1,6 +1,6 @@
-import {useEffect,useState} from 'react'
+import {useEffect,useRef,useState} from 'react'
 import QRCode from 'qrcode'
-import {Eye,EyeOff} from 'lucide-react'
+import {Bell,Eye,EyeOff} from 'lucide-react'
 import {useConfirm} from '../components/Extras'
 import {Link} from 'react-router-dom'
 import {BarChart,Bar,LineChart,Line,XAxis,YAxis,Tooltip,ResponsiveContainer} from 'recharts'
@@ -10,6 +10,11 @@ import * as db from '../services/db'
 import {inr,CATEGORIES,GALLERY_CATEGORIES,ORDER_STATUSES,RES_STATUSES,SAMPLE_MENU,SAMPLE_GALLERY} from '../utils/format'
 import {State} from '../components/ui'
 const day=t=>t?String(t).slice(0,10):''
+// Status colours: [row tint + left bar, pill]. Alpha tints keep text readable in light and dark mode.
+const PEND=['border-l-amber-500 bg-amber-500/15','bg-amber-500 text-white'],DONE=['border-l-green-700 bg-green-700/15','bg-green-700 text-white'],OFF=['border-l-stone-400 bg-stone-400/15 opacity-70','bg-stone-500 text-white']
+const TONE={Pending:PEND,New:PEND,Confirmed:['border-l-sky-500 bg-sky-500/10','bg-sky-600 text-white'],Preparing:['border-l-orange-500 bg-orange-500/10','bg-orange-500 text-white'],Ready:['border-l-emerald-500 bg-emerald-500/10','bg-emerald-600 text-white'],Completed:DONE,Resolved:DONE,Cancelled:OFF,Rejected:OFF}
+const tone=s=>`border-l-4 ${(TONE[s]||PEND)[0]}`
+const Pill=({s})=><span className={`px-2 py-0.5 text-xs font-medium ${(TONE[s]||PEND)[1]}`}>{s}</span>
 function Login(){
   const [em,setEm]=useState(''),[p,setP]=useState(''),[show,setShow]=useState(false),{toast,setAdmin}=useApp()
   return <div className="min-h-screen grid place-items-center px-5"><form className="w-full max-w-sm space-y-4" onSubmit={async x=>{x.preventDefault();try{await db.login(em,p);setAdmin(true)}catch(err){toast(err.code?`Sign-in failed (${err.code})`:err.message==='not admin'?'This email is not the admin email set in VITE_ADMIN_EMAIL':'Wrong password','err')}}}>
@@ -31,8 +36,8 @@ function Overview(){
 function Status({col,statuses,render}){
   const {data,loading,error,reload}=useCollection(col,undefined,1),{toast}=useApp()
   const set=async(id,s)=>{try{await db.patch(col,id,{status:s});toast('Status updated');reload()}catch{toast('Update failed','err')}}
-  return <><State loading={loading} error={error} empty={!data.length} text="Nothing here yet."/><div className="space-y-3">{data.map(x=><div key={x.id} className="border p-4 flex flex-wrap justify-between gap-3"><div className="text-sm">{render(x)}</div>
-    <select className="inp !w-auto self-start" aria-label="Status" value={x.status} onChange={e=>set(x.id,e.target.value)}>{statuses.map(s=><option key={s}>{s}</option>)}</select></div>)}</div></>
+  return <>{col==='orders'&&<div className="flex flex-wrap gap-2 mb-3">{statuses.map(s=><Pill key={s} s={s}/>)}</div>}<State loading={loading} error={error} empty={!data.length} text="Nothing here yet."/><div className="space-y-3">{data.map(x=><div key={x.id} className={`border p-4 flex flex-wrap justify-between gap-3 ${tone(x.status)}`}><div className="text-sm">{render(x)}</div>
+    <div className="flex flex-col items-end gap-2 self-start"><Pill s={x.status}/><select className="inp !w-auto" aria-label="Status" value={x.status} onChange={e=>set(x.id,e.target.value)}>{statuses.map(s=><option key={s}>{s}</option>)}</select></div></div>)}</div></>
 }
 function MenuAdmin(){
   const [ask,confirmModal]=useConfirm()
@@ -68,7 +73,7 @@ function Payments(){
   return <div>{confirmModal}<div className="flex flex-wrap gap-3 mb-4"><input className="inp flex-1 min-w-[200px]" placeholder="Search by name, phone, table or order ID" aria-label="Search orders" value={q} onChange={e=>setQ(e.target.value)}/>
     <select className="inp !w-auto" aria-label="Filter" value={show} onChange={e=>setShow(e.target.value)}><option value="unpaid">Unpaid only</option><option value="all">All orders</option></select></div>
     <State loading={loading} error={error} empty={!loading&&!error&&!rows.length} text="No orders to collect payment for."/>
-    <div className="grid md:grid-cols-2 gap-4">{rows.map(o=><div key={o.id} className="border p-4 space-y-2"><div className="flex justify-between gap-2"><p>{o.tableNumber&&<b className="bg-bean text-white px-2 py-0.5 mr-2">Table {o.tableNumber}</b>}<b>{o.customerName}</b></p><span className="text-sm">{o.status}</span></div>
+    <div className="grid md:grid-cols-2 gap-4">{rows.map(o=><div key={o.id} className={`border p-4 space-y-2 ${tone(o.status)}`}><div className="flex justify-between gap-2"><p>{o.tableNumber&&<b className="bg-bean text-white px-2 py-0.5 mr-2">Table {o.tableNumber}</b>}<b>{o.customerName}</b></p><Pill s={o.status}/></div>
       <p className="text-sm">{o.phone} · {o.orderId}</p><p className="text-sm">{o.items?.map(i=>`${i.qty}× ${i.name}`).join(', ')}</p><p className="font-serif text-3xl text-bean">{inr(o.total)}</p>
       {o.paymentStatus==='Paid'?<div className="flex items-center justify-between text-sm"><b className="text-sage">Paid by {o.paidWith}</b><button className="underline" onClick={()=>save(o,{paymentStatus:'Unpaid',paidWith:'',paidAt:''},'Payment undone')}>Undo</button></div>
       :<div className="flex gap-2 flex-wrap"><span className="text-sm self-center mr-1">Take payment:</span>{['Cash','UPI','Card'].map(m=><button key={m} className="btn !py-2" onClick={()=>ask(`Collect ${inr(o.total)} from ${o.customerName} by ${m}?`,()=>pay(o,m))}>{m}</button>)}</div>}</div>)}</div></div>
@@ -89,8 +94,8 @@ function History(){
     <button className="btn btn-o" onClick={exportCsv} disabled={!rows.length}>Download CSV</button></div>
     <div className="grid grid-cols-3 gap-3 mb-4">{[['Orders',rows.length],['Collected',inr(paid)],['Unpaid',inr(unpaid)]].map(([l,v])=><div key={l} className="border p-3"><p className="text-sm">{l}</p><p className="font-serif text-2xl text-bean">{v}</p></div>)}</div>
     <State loading={loading} error={error} empty={!loading&&!error&&!rows.length} text="No orders match these filters."/>
-    <div className="space-y-2">{rows.map(o=><div key={o.id} className="border p-3 text-sm flex flex-wrap justify-between gap-2"><div><p>{o.tableNumber&&<b className="bg-bean text-white px-2 py-0.5 mr-2">Table {o.tableNumber}</b>}<b>{o.customerName}</b> · {o.phone}</p><p>{o.items?.map(i=>`${i.qty}× ${i.name}`).join(', ')}</p><p className="opacity-70">{when(o)} · {o.orderId}</p></div>
-      <div className="text-right"><p className="font-semibold">{inr(o.total)}</p><p>{o.status}</p><p>{o.paymentStatus==='Paid'?`Paid by ${o.paidWith}`:'Unpaid'}</p></div></div>)}</div></div>
+    <div className="space-y-2">{rows.map(o=><div key={o.id} className={`border p-3 text-sm flex flex-wrap justify-between gap-2 ${tone(o.status)}`}><div><p>{o.tableNumber&&<b className="bg-bean text-white px-2 py-0.5 mr-2">Table {o.tableNumber}</b>}<b>{o.customerName}</b> · {o.phone}</p><p>{o.items?.map(i=>`${i.qty}× ${i.name}`).join(', ')}</p><p className="opacity-70">{when(o)} · {o.orderId}</p></div>
+      <div className="text-right"><p className="font-semibold">{inr(o.total)}</p><Pill s={o.status}/><p>{o.paymentStatus==='Paid'?`Paid by ${o.paidWith}`:'Unpaid'}</p></div></div>)}</div></div>
 }
 function QRAdmin(){
   const [n,setN]=useState(10),[qrs,setQrs]=useState([])
@@ -98,6 +103,26 @@ function QRAdmin(){
   return <div><div className="flex items-center gap-3 mb-4 print:hidden"><label className="text-sm">Number of tables <input type="number" min="1" max="60" className="inp !w-20 ml-2" value={n} onChange={e=>setN(Math.min(60,Math.max(1,Number(e.target.value)||1)))}/></label><button className="btn" onClick={()=>window.print()}>Print QR codes</button></div>
     <p className="text-sm mb-4 print:hidden">Each code opens the ordering page for that table on this site's address.</p>
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">{qrs.map((q,i)=><div key={i} className="border p-3 text-center break-inside-avoid"><img src={q} alt={`QR code for table ${i+1}`} className="mx-auto"/><p className="font-serif text-xl text-bean mt-1">Table {i+1}</p><p className="text-xs">Scan to order</p></div>)}</div></div>
+}
+// Highlighted pop-up (with a short chime) whenever a new order arrives while the admin page is open.
+function NewOrderAlerts({onView}){
+  const {data,loading}=useCollection('orders',undefined,1),seen=useRef(null),[alerts,setAlerts]=useState([])
+  useEffect(()=>{
+    if(loading)return
+    if(seen.current===null){seen.current=new Set(data.map(o=>o.id));return}
+    const fresh=data.filter(o=>!seen.current.has(o.id))
+    if(!fresh.length)return
+    fresh.forEach(o=>seen.current.add(o.id))
+    setAlerts(a=>[...fresh,...a].slice(0,4))
+    try{const c=new (window.AudioContext||window.webkitAudioContext)(),t=c.currentTime;[880,1175].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.2,t+i*.18);g.gain.exponentialRampToValueAtTime(.001,t+i*.18+.3);o.start(t+i*.18);o.stop(t+i*.18+.3)})}catch{}
+  },[data,loading])
+  useEffect(()=>{const t=document.title;if(alerts.length)document.title=`(${alerts.length}) New order!`;return()=>{document.title=t}},[alerts.length])
+  const close=id=>setAlerts(a=>a.filter(x=>x.id!==id))
+  if(!alerts.length)return null
+  return <div className="fixed top-4 right-4 z-[90] w-[min(24rem,calc(100vw-2rem))] space-y-3" role="alert" aria-live="assertive">{alerts.map(o=><div key={o.id} className="alert-pulse bg-card border-2 border-amber-500 shadow-2xl">
+    <div className="bg-amber-500 text-white px-4 py-2 flex items-center gap-2 font-semibold"><Bell size={18}/>NEW ORDER{o.tableNumber&&` · TABLE ${o.tableNumber}`}</div>
+    <div className="p-4 space-y-1 text-sm"><p className="text-base font-semibold">{o.customerName} · {o.phone}</p><p>{o.items?.map(i=>`${i.qty}× ${i.name}`).join(', ')}</p><p className="font-serif text-2xl text-bean">{inr(o.total)}</p>
+      <div className="flex gap-2 pt-2"><button className="btn !py-2" onClick={()=>{onView();close(o.id)}}>View order</button><button className="btn btn-o !py-2" onClick={()=>close(o.id)}>Dismiss</button></div></div></div>)}</div>
 }
 const tabs={Overview:<Overview/>,Menu:<MenuAdmin/>,'Table QR':<QRAdmin/>,
  Orders:<Status col="orders" statuses={ORDER_STATUSES} render={o=><><p>{o.tableNumber&&<b className="bg-bean text-white px-2 py-0.5 mr-2">Table {o.tableNumber}</b>}<b>{o.orderId}</b> · {o.orderType} · {inr(o.total)}</p><p>{[o.customerName,o.phone,o.email].filter(Boolean).join(', ')}</p><p>{o.items?.map(i=>`${i.qty}× ${i.name}`).join(', ')}</p>{o.utm?.source&&<p>Source: {o.utm.source}{o.utm.campaign?` / ${o.utm.campaign}`:''}</p>}<p>{o.paymentStatus==='Paid'?`Paid by ${o.paidWith}`:'Payment pending'}</p>{o.specialInstructions&&<p>Note: {o.specialInstructions}</p>}</>}/>,
@@ -110,6 +135,6 @@ export default function Admin(){
   const {isAdmin,authReady}=useApp(),[tab,setTab]=useState('Overview')
   if(!authReady)return <p className="p-20 text-center">Loading…</p>
   if(!isAdmin)return <Login/>
-  return <div className="max-w-6xl mx-auto px-5 py-8"><div className="flex justify-between items-center mb-6"><div><h1 className="text-3xl">Brew &amp; Bean admin</h1><p className="text-xs mt-1">{db.configured?`Connected to ${db.projectId} · signed in as ${db.who()}`:'Demo mode (Firebase keys not found)'}</p></div><div className="flex gap-4 text-sm"><Link to="/" className="underline">View site</Link><button className="underline" onClick={db.logout}>Sign out</button></div></div>
+  return <div className="max-w-6xl mx-auto px-5 py-8"><NewOrderAlerts onView={()=>setTab('Orders')}/><div className="flex justify-between items-center mb-6"><div><h1 className="text-3xl">Brew &amp; Bean admin</h1><p className="text-xs mt-1">{db.configured?`Connected to ${db.projectId} · signed in as ${db.who()}`:'Demo mode (Firebase keys not found)'}</p></div><div className="flex gap-4 text-sm"><Link to="/" className="underline">View site</Link><button className="underline" onClick={db.logout}>Sign out</button></div></div>
     <nav className="flex gap-2 overflow-x-auto mb-6" aria-label="Admin sections">{Object.keys(tabs).map(t=><button key={t} onClick={()=>setTab(t)} className={`px-4 py-2 text-sm border ${tab===t?'bg-bean text-white border-bean':'border-bean/25'}`}>{t}</button>)}</nav>{tabs[tab]}</div>
 }

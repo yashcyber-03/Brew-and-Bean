@@ -39,7 +39,7 @@ export function SearchModal({onClose}){
   const t=q.trim().toLowerCase(),items=t?data.filter(i=>`${i.name} ${i.category} ${i.description}`.toLowerCase().includes(t)).slice(0,6):[],ps=t?pages.filter(([n])=>n.toLowerCase().includes(t)):[]
   const go=to=>{onClose();nav(to)}
   return <div role="dialog" aria-modal="true" aria-label="Search the site" className="fixed inset-0 z-[80] bg-ink/50 p-4 pt-20" onClick={onClose}>
-    <div className="bg-white max-w-lg mx-auto p-4 shadow-xl" onClick={e=>e.stopPropagation()}>
+    <div className="bg-card max-w-lg mx-auto p-4 shadow-xl" onClick={e=>e.stopPropagation()}>
       <div className="flex gap-2 items-center"><input autoFocus className="inp" placeholder="Search dishes and pages" aria-label="Search" value={q} onChange={e=>setQ(e.target.value)}/><button aria-label="Close search" onClick={onClose}><X/></button></div>
       <ul className="mt-3 divide-y text-sm">
         {ps.map(([n,to])=><li key={to}><button className="w-full text-left py-2" onClick={()=>go(to)}>{n} <span className="opacity-60">· page</span></button></li>)}
@@ -60,7 +60,7 @@ export function useConfirm(){
   const [s,setS]=useState(null)
   const ask=(message,onYes)=>setS({message,onYes})
   const modal=s&&<div role="alertdialog" aria-modal="true" aria-label="Please confirm" className="fixed inset-0 z-[90] bg-ink/50 grid place-items-center p-4" onClick={()=>setS(null)}>
-    <div className="bg-white p-6 max-w-sm w-full" onClick={e=>e.stopPropagation()}><p className="font-medium">{s.message}</p>
+    <div className="bg-card p-6 max-w-sm w-full" onClick={e=>e.stopPropagation()}><p className="font-medium">{s.message}</p>
       <div className="flex gap-2 justify-end mt-6"><button className="btn btn-o" onClick={()=>setS(null)}>Cancel</button><button className="btn" autoFocus onClick={()=>{const f=s.onYes;setS(null);f()}}>Confirm</button></div></div></div>
   return [ask,modal]
 }

@@ -31,7 +31,7 @@ export default function TableOrder(){
     <State loading={loading} error={error} empty={!loading&&!error&&!items.length} text="No items here yet. Please ask our staff."/>
     <div className="divide-y">{items.map(i=><div key={i.id} className={`py-3 flex gap-3 items-center ${!i.isAvailable?'opacity-50':''}`}><img src={i.imageUrl} alt="" className="w-16 h-16 object-cover"/><div className="flex-1"><p className="font-medium">{i.name} {i.isVegetarian&&<Veg/>}</p><p className="text-sm">{inr(i.price)}{!i.isAvailable&&' · Out of stock'}</p></div>
       {i.isAvailable&&<div className="flex items-center gap-2"><button aria-label={`Remove ${i.name}`} className="border p-1.5" onClick={()=>bump(i.id,-1)}><Minus size={14}/></button><span className="w-5 text-center">{qty[i.id]||0}</span><button aria-label={`Add ${i.name}`} className="border p-1.5" onClick={()=>bump(i.id,1)}><Plus size={14}/></button></div>}</div>)}</div>
-    <div className="fixed bottom-0 inset-x-0 bg-white border-t p-4"><div className="max-w-2xl mx-auto space-y-2">
+    <div className="fixed bottom-0 inset-x-0 bg-paper border-t p-4"><div className="max-w-2xl mx-auto space-y-2">
       {chosen.length>0&&<p className="text-sm max-h-16 overflow-auto">{chosen.map(i=>`${i.qty}× ${i.name}`).join(', ')}</p>}
       <input className="inp" placeholder="Special instructions (optional)" value={note} onChange={e=>setNote(e.target.value)}/>{err&&<p className="text-sm text-red-700">{err}</p>}
       <button className="btn w-full" disabled={busy||!chosen.length} onClick={()=>ask('Send this order to the kitchen?',submit)}>{busy?'Sending…':chosen.length?`Place order · ${inr(sub+tax)}`:'Add items to order'}</button></div></div></div>

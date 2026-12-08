@@ -1,9 +1,9 @@
 @tailwind base;@tailwind components;@tailwind utilities;
-html{scroll-behavior:smooth}body{@apply bg-white text-ink font-sans antialiased}
+html{scroll-behavior:smooth}body{@apply bg-paper text-ink font-sans antialiased}
 h1,h2,h3{@apply font-serif text-bean}
 .btn{@apply inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-medium bg-bean text-white hover:bg-ink transition-colors disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage}
 .btn-o{@apply bg-transparent text-bean border border-bean hover:bg-bean hover:text-white}
-.inp{@apply w-full border border-bean/25 bg-white px-3 py-2.5 text-sm focus:border-bean focus:outline-none}
+.inp{@apply w-full border border-bean/25 bg-card px-3 py-2.5 text-sm focus:border-bean focus:outline-none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 
 .spin{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
@@ -13,8 +13,8 @@ a,button{transition:color .2s,background-color .2s,opacity .2s}
 header nav a:hover{text-decoration:underline;text-underline-offset:6px}
 .dark{color-scheme:dark}
 .dark body{background:#17130f;color:#eadfd0}
-.dark .bg-white{background:#17130f}.dark .bg-white\/95{background:rgba(23,19,15,.95)}
-.dark .bg-cream{background:#211b15}
+.dark .bg-paper{background:#17130f}.dark .bg-paper\/95{background:rgba(23,19,15,.95)}
+.dark .bg-cream,.dark .bg-card{background:#211b15}
 .dark h1,.dark h2,.dark h3,.dark .text-bean{color:#e7cfb4}
 .dark .text-ink{color:#eadfd0}
 .dark .inp{background:#211b15;color:#eadfd0;border-color:rgba(231,207,180,.3)}
@@ -25,3 +25,5 @@ header nav a:hover{text-decoration:underline;text-underline-offset:6px}
 @media print{header,footer,nav,.no-print,#cookie,#float,#totop,#progress{display:none!important}body{background:#fff!important;color:#000!important}}
 html,body{max-width:100%;overflow-x:clip}img,iframe{max-width:100%}
 button[class*="border-bean"]:hover{background-color:rgb(75 46 32 / .08)}
+
+.alert-pulse{animation:alertpulse 1.4s ease-in-out 4}@keyframes alertpulse{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.65)}50%{box-shadow:0 0 0 12px rgba(245,158,11,0)}}

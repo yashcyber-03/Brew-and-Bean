@@ -13,7 +13,7 @@ export function Cart({open,onClose}){
   const {cart,setQty}=useApp(),nav=useNavigate(),sub=cart.reduce((s,i)=>s+i.price*i.qty,0)
   if(!open)return null
   return <div className="fixed inset-0 z-50 flex justify-end bg-ink/40" onClick={onClose}>
-    <aside className="w-full max-w-sm bg-white h-full p-6 flex flex-col" onClick={e=>e.stopPropagation()} aria-label="Your cart">
+    <aside className="w-full max-w-sm bg-paper h-full p-6 flex flex-col" onClick={e=>e.stopPropagation()} aria-label="Your cart">
       <div className="flex justify-between items-center mb-4"><h2 className="text-2xl">Your order</h2><button aria-label="Close cart" onClick={onClose}><X/></button></div>
       <div className="flex-1 overflow-auto divide-y">{cart.length===0&&<p className="text-sm py-8">Your cart is empty. Add something from the menu.</p>}
         {cart.map(i=><div key={i.id} className="py-3 flex justify-between items-center gap-2"><div><p className="font-medium">{i.name}</p><p className="text-sm">{inr(i.price)}</p></div>
@@ -31,14 +31,14 @@ export default function SiteLayout(){
   const [nav,setNav]=useState(false),[cartOpen,setCart]=useState(false),{cart}=useApp(),{pathname}=useLocation(),n=cart.reduce((s,i)=>s+i.qty,0)
   useEffect(()=>{setNav(false);window.scrollTo(0,0)},[pathname])
   return <div className="min-h-screen flex flex-col">
-    <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[90] focus:bg-white focus:text-bean focus:p-3">Skip to content</a><ProgressBar/>
-    <header className="sticky top-0 z-40 bg-white/95 border-b border-bean/10"><div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
+    <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[90] focus:bg-paper focus:text-bean focus:p-3">Skip to content</a><ProgressBar/>
+    <header className="sticky top-0 z-40 bg-paper/95 border-b border-bean/10"><div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
       <Link to="/" aria-label={CAFE.name}><Logo/></Link>
       <nav className="hidden md:flex gap-7 text-sm" aria-label="Main">{links.map(([to,l])=><NavLink key={to} to={to} className={({isActive})=>isActive?'text-bean font-semibold':'hover:text-bean'}>{l}</NavLink>)}</nav>
       <div className="flex items-center gap-1 sm:gap-3"><button aria-label="Search" className="p-2" onClick={()=>setSearch(true)}><Search size={18}/></button><ThemeToggle/><Link to="/reserve" className="btn btn-o hidden lg:inline-flex">Reserve a table</Link>
         <button className="btn !py-2.5" onClick={()=>setCart(true)}><ShoppingBag size={16}/>Order now{n>0&&` (${n})`}</button>
         <button className="md:hidden" aria-label="Toggle menu" onClick={()=>setNav(!nav)}>{nav?<X/>:<Menu/>}</button></div></div>
-      {nav&&<nav className="md:hidden border-t px-5 py-3 flex flex-col gap-3 bg-white">{[...links,['/reserve','Reserve a table']].map(([to,l])=><Link key={to} to={to}>{l}</Link>)}</nav>}</header>
+      {nav&&<nav className="md:hidden border-t px-5 py-3 flex flex-col gap-3 bg-paper">{[...links,['/reserve','Reserve a table']].map(([to,l])=><Link key={to} to={to}>{l}</Link>)}</nav>}</header>
     <main id="main" tabIndex={-1} key={pathname} className="flex-1 outline-none page-in"><Outlet/></main>
     <footer className="bg-bean text-cream mt-20"><div className="max-w-6xl mx-auto px-5 py-12 grid gap-8 md:grid-cols-4 text-sm">
       <div><Link to="/" className="font-serif text-2xl block">Brew &amp; Bean</Link><p className="mt-2 opacity-80">{CAFE.tagline}</p></div>
