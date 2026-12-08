@@ -10,3 +10,5 @@ export const CAFE = {
   facebook: 'https://facebook.com/',
   mapQuery: '12 Garden Road, Your City'
 }
+// Google Maps embed address built from CAFE.mapQuery.
+export const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(CAFE.mapQuery)}&output=embed`
