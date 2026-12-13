@@ -32,11 +32,11 @@ export default function SiteLayout(){
   useEffect(()=>{setNav(false);window.scrollTo(0,0)},[pathname])
   return <div className="min-h-screen flex flex-col">
     <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[90] focus:bg-paper focus:text-bean focus:p-3">Skip to content</a><ProgressBar/>
-    <header className="sticky top-0 z-40 bg-paper/95 border-b border-bean/10"><div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
-      <Link to="/" aria-label={CAFE.name}><Logo/></Link>
+    <header className="sticky top-0 z-40 bg-paper/95 border-b border-bean/10"><div className="max-w-6xl mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-2">
+      <Link to="/" aria-label={CAFE.name} className="shrink-0"><Logo/></Link>
       <nav className="hidden md:flex gap-7 text-sm" aria-label="Main">{links.map(([to,l])=><NavLink key={to} to={to} className={({isActive})=>isActive?'text-bean font-semibold':'hover:text-bean'}>{l}</NavLink>)}</nav>
-      <div className="flex items-center gap-1 sm:gap-3"><button aria-label="Search" className="p-2" onClick={()=>setSearch(true)}><Search size={18}/></button><ThemeToggle/><Link to="/reserve" className="btn btn-o hidden lg:inline-flex">Reserve a table</Link>
-        <button className="btn !py-2.5" onClick={()=>setCart(true)}><ShoppingBag size={16}/>Order now{n>0&&` (${n})`}</button>
+      <div className="flex items-center gap-1 sm:gap-3"><button aria-label="Search" className="p-2" onClick={()=>setSearch(true)}><Search size={18}/></button><ThemeToggle/><span className="hidden lg:block"><Link to="/reserve" className="btn btn-o whitespace-nowrap">Reserve a table</Link></span>
+        <button className="btn !py-2.5 !px-3 sm:!px-5 whitespace-nowrap" onClick={()=>setCart(true)}><ShoppingBag size={16}/><span className="hidden sm:inline">Order now</span><span className="sm:hidden">Order</span>{n>0&&` (${n})`}</button>
         <button className="md:hidden" aria-label="Toggle menu" onClick={()=>setNav(!nav)}>{nav?<X/>:<Menu/>}</button></div></div>
       {nav&&<nav className="md:hidden border-t px-5 py-3 flex flex-col gap-3 bg-paper">{[...links,['/reserve','Reserve a table']].map(([to,l])=><Link key={to} to={to}>{l}</Link>)}</nav>}</header>
     <main id="main" tabIndex={-1} key={pathname} className="flex-1 outline-none page-in"><Outlet/></main>

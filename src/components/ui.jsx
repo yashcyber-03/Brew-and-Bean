@@ -7,4 +7,4 @@ export const Head=({title,sub})=><div className="max-w-6xl mx-auto px-5 pt-14 pb
 export const Notice=({f})=>f.fail?<p role="alert" className="text-sm text-red-700">{f.fail}</p>:null
 // Success panel that replaces a form after it is sent.
 export const Done=({f,title})=><div className="max-w-xl mx-auto px-5" role="status"><div className="border border-sage p-6"><p className="font-serif text-2xl text-bean">{title}</p><p className="mt-2">{f.done}</p><button className="btn btn-o mt-4" onClick={f.again}>Send another</button></div></div>
-export const Logo=({h='h-7'})=><span className="inline-flex items-center gap-2"><img src="/favicon.svg" alt="" className={`${h} w-auto`}/><span className="font-serif text-2xl text-bean">Brew &amp; Bean</span></span>
+export const Logo=({h='h-7'})=><span className="inline-flex items-center gap-2"><img src="/favicon.svg" alt="" className={`${h} w-auto`}/><span className="font-serif text-xl sm:text-2xl text-bean whitespace-nowrap">Brew &amp; Bean</span></span>
