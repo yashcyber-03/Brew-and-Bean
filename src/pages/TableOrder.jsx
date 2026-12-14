@@ -4,7 +4,7 @@ import {useParams} from 'react-router-dom'
 import {Plus,Minus} from 'lucide-react'
 import useCollection from '../hooks/useCollection'
 import * as db from '../services/db'
-import {inr,CATEGORIES,TAX_RATE} from '../utils/format'
+import {inr,CATEGORIES,TAX_RATE,menuSort} from '../utils/format'
 import {Field,State,Veg,Logo} from '../components/ui'
 import {CopyButton,useConfirm} from '../components/Extras'
 const SK='bb:guest'
@@ -14,7 +14,7 @@ function TableOrderInner(){
   const {no}=useParams(),{data,loading,error}=useCollection('menuItems','name'),[cat,setCat]=useState('All'),[qty,setQty]=useState({})
   const [guest,setGuest]=useState(()=>{try{return JSON.parse(sessionStorage.getItem(SK))}catch{return null}}),[name,setName]=useState(''),[phone,setPhone]=useState('')
   const [note,setNote]=useState(''),[err,setErr]=useState(''),[busy,setBusy]=useState(false),[placed,setPlaced]=useState(null),[status,setStatus]=useState('Pending'),[total,setTotal]=useState(0)
-  const items=data.filter(i=>cat==='All'||i.category===cat),chosen=useMemo(()=>data.filter(i=>qty[i.id]).map(i=>({id:i.id,name:i.name,price:i.price,qty:qty[i.id]})),[data,qty])
+  const items=data.filter(i=>cat==='All'||i.category===cat).sort(menuSort),chosen=useMemo(()=>data.filter(i=>qty[i.id]).map(i=>({id:i.id,name:i.name,price:i.price,qty:qty[i.id]})),[data,qty])
   const sub=chosen.reduce((s,i)=>s+i.price*i.qty,0),tax=Math.round(sub*TAX_RATE*100)/100
   const bump=(id,d)=>setQty(q=>({...q,[id]:Math.max(0,(q[id]||0)+d)}))
   useEffect(()=>{if(!placed)return;const t=setInterval(async()=>{try{const o=await db.getOrder(placed);if(o)setStatus(o.status)}catch{}},5000);return()=>clearInterval(t)},[placed])

@@ -6,7 +6,7 @@ import {Search,Clock,MapPin,Phone,Coffee,Wheat,Armchair,Smile} from 'lucide-reac
 import {useApp} from '../context/AppContext'
 import useCollection from '../hooks/useCollection'
 import * as db from '../services/db'
-import {inr,CATEGORIES,GALLERY_CATEGORIES,TAX_RATE,today} from '../utils/format'
+import {inr,CATEGORIES,GALLERY_CATEGORIES,TAX_RATE,today,menuSort} from '../utils/format'
 import {Field,State,Veg,Head,Notice,Done} from '../components/ui'
 import {FAQ,CopyButton} from '../components/Extras'
 const FAQS=[['Do I need a reservation?','No, walk-ins are welcome. To guarantee a table, send a reservation request. It stays pending until our staff confirm it.'],['How do I order from my table?','Scan the QR code on your table, enter your name and phone number, pick your items and place the order.'],['How do I pay?','Pay at the counter by cash, UPI or card. We do not take online payments.'],['Do you have vegetarian options?','Yes. Vegetarian dishes are marked Veg on the menu.']]
@@ -22,13 +22,13 @@ export function MenuPage(){
   usePageMeta('Menu','Browse our coffee, tea, breakfast, sandwiches, burgers, pizza and desserts with prices in INR.')
   const {data,loading,error}=useCollection('menuItems','name'),[cat,setCat]=useState('All'),[sp]=useSearchParams(),[q,setQ]=useState(sp.get('q')||''),[sort,setSort]=useState('')
   useEffect(()=>{setQ(sp.get('q')||'')},[sp])
-  const items=useMemo(()=>{let r=data.filter(i=>(cat==='All'||i.category===cat)&&(i.name+i.description).toLowerCase().includes(q.toLowerCase()));if(sort)r=[...r].sort((a,b)=>sort==='asc'?a.price-b.price:b.price-a.price);return r},[data,cat,q,sort])
+  const items=useMemo(()=>{let r=data.filter(i=>(cat==='All'||i.category===cat)&&(i.name+i.description).toLowerCase().includes(q.toLowerCase()));r=[...r].sort(sort?(a,b)=>sort==='asc'?a.price-b.price:b.price-a.price:menuSort);return r},[data,cat,q,sort])
   return <><Head title="Menu" sub="Prices in INR. Pay at the counter."/><div className="max-w-6xl mx-auto px-5">
     <div className="flex flex-wrap gap-3 mb-4"><div className="relative flex-1 min-w-[200px]"><Search size={16} className="absolute left-3 top-3.5"/><input className="inp !pl-9" placeholder="Search the menu" aria-label="Search menu" value={q} onChange={e=>setQ(e.target.value)}/></div>
       <select className="inp !w-auto" aria-label="Sort by price" value={sort} onChange={e=>setSort(e.target.value)}><option value="">Sort: featured</option><option value="asc">Price: low to high</option><option value="desc">Price: high to low</option></select></div>
     <div className="flex gap-2 overflow-x-auto pb-4">{['All',...CATEGORIES].map(c=><button key={c} onClick={()=>setCat(c)} className={`px-4 py-2 text-sm whitespace-nowrap border ${cat===c?'bg-bean text-white border-bean':'border-bean/25'}`}>{c}</button>)}</div>
     <State loading={loading} error={error} empty={!loading&&!error&&!items.length} text="No items match. Try another category or search."/>
-    <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 mt-4">{items.map(i=><Item key={i.id} i={i}/>)}</div></div></>
+    {(cat==='All'&&!sort&&!q?[...CATEGORIES,...new Set(items.map(i=>i.category).filter(c=>!CATEGORIES.includes(c)))]:[null]).map(c=>{const g=c?items.filter(i=>i.category===c):items;return g.length?<section key={c||'all'} className="mt-8">{c&&<h2 className="text-2xl mb-4">{c}</h2>}<div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">{g.map(i=><Item key={i.id} i={i}/>)}</div></section>:null})}</div></>
 }
 export function About(){usePageMeta('About','The story, philosophy and team behind Brew & Bean.');return <><Head title="Our story" sub="How a neighbourhood room became a favourite corner."/><div className="max-w-6xl mx-auto px-5 grid md:grid-cols-2 gap-10">
   <img src={ABOUT} alt="Café interior" className="w-full object-cover"/><div className="space-y-4"><h2 className="text-2xl">Philosophy</h2><p>Coffee should taste like where it came from, and food should taste like someone cared. We keep the menu short and the standards high.</p><h2 className="text-2xl">Quality</h2><p>Beans are roasted in small batches, milk is local and every plate is cooked to order.</p><h2 className="text-2xl">The room</h2><p>Warm wood, soft light and window seats made for long conversations.</p></div></div>

@@ -1,5 +1,8 @@
 export const inr = n => new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n||0)
 export const CATEGORIES = ['Maggi', 'Noodles', 'Burgers', 'Pizza', 'Sandwich & Dips', 'Fries & Dips', 'Shakes', 'Refreshers', 'Pasta', 'Tornado Potato', 'Garlic Breads', 'Momos', 'Chai & Coffee', 'Quick Snacks', 'Desserts']
+// Orders menu items by category (as listed above), then by name; pizza sizes and momos styles stay in a sensible order, add-ons last.
+const sortKey = n => n.replace('(Small)','(1)').replace('(Medium)','(2)').replace('(Large)','(3)').replace('(Fried)','(1)').replace('(Steamed)','(2)').replace(/^Add-on/,'zzAdd-on')
+export const menuSort = (a, b) => ((CATEGORIES.indexOf(a.category) + 1) || 99) - ((CATEGORIES.indexOf(b.category) + 1) || 99) || sortKey(a.name).localeCompare(sortKey(b.name))
 export const GALLERY_CATEGORIES = ['Café Interior','Coffee','Food','Desserts','Events']
 export const ORDER_STATUSES = ['Pending','Confirmed','Preparing','Ready','Completed','Cancelled']
 export const RES_STATUSES = ['Pending','Confirmed','Rejected','Cancelled']

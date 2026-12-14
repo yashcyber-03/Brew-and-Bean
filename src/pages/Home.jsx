@@ -7,7 +7,7 @@ import {State} from '../components/ui'
 import {Item} from './Pages'
 import {HOURS,PHONE,ADDRESS} from '../layouts/SiteLayout'
 import {CAFE,mapSrc} from '../config'
-const HERO='https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1400&q=60'
+const HERO='/hero.jpg'
 const ABOUT='https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=1000&q=70'
 const WHY=[[Coffee,'Freshly brewed coffee','Ground to order, dialled in daily.'],[Wheat,'Fresh ingredients','Local produce and daily-baked bread.'],[Armchair,'Comfortable atmosphere','Room to work, talk or do nothing.'],[Smile,'Friendly service','We remember how you take it.']]
 const REVIEWS=[['Best flat white in the neighbourhood.','Sample guest A'],['Breakfast was fresh and the staff were warm.','Sample guest B'],['Our regular spot for Sunday catch-ups.','Sample guest C']]
@@ -15,7 +15,7 @@ export default function Home(){
   usePageMeta('','Brew & Bean: freshly brewed coffee, breakfast, burgers, pizza and desserts. Order online or reserve a table.')
   const {data,loading,error}=useCollection('menuItems'),{data:gal}=useCollection('gallery'),feat=data.filter(i=>i.isFeatured).slice(0,3)
   return <>
-    <section className="relative h-[80vh] min-h-[480px] flex items-center"><img src={HERO} alt="Inside Brew & Bean café" className="absolute inset-0 w-full h-full object-cover"/><div className="absolute inset-0 bg-ink/55"/>
+    <section className="relative h-[80vh] min-h-[480px] flex items-center"><img src={HERO} alt="Sunlit café interior with a coffee bar" className="absolute inset-0 w-full h-full object-cover"/><div className="absolute inset-0 bg-gradient-to-r from-ink/85 via-ink/50 to-ink/10"/>
       <motion.div initial={{opacity:0,y:20}} animate={{opacity:1,y:0}} transition={{duration:.7}} className="relative max-w-6xl mx-auto px-5 text-white">
         <h1 className="!text-white text-5xl md:text-7xl max-w-2xl">Good coffee. Great moments.</h1><p className="mt-4 max-w-md">Small-batch coffee, a kitchen that cooks to order and a table with your name on it.</p>
         <div className="mt-8 flex gap-3 flex-wrap"><Link to="/menu" className="btn !bg-white !text-bean">Explore menu</Link><Link to="/reserve" className="btn btn-o !text-white !border-white hover:!bg-white hover:!text-bean">Reserve a table</Link></div></motion.div></section>
