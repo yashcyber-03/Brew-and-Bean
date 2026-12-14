@@ -15,7 +15,7 @@ export default function Home(){
   usePageMeta('','Brew & Bean: freshly brewed coffee, breakfast, burgers, pizza and desserts. Order online or reserve a table.')
   const {data,loading,error}=useCollection('menuItems'),{data:gal}=useCollection('gallery'),feat=data.filter(i=>i.isFeatured).slice(0,3)
   return <>
-    <section className="relative h-[80vh] min-h-[480px] flex items-center"><img src={HERO} alt="Sunlit café interior with a coffee bar" className="absolute inset-0 w-full h-full object-cover"/><div className="absolute inset-0 bg-gradient-to-r from-ink/85 via-ink/50 to-ink/10"/>
+    <section className="relative h-[80vh] min-h-[480px] flex items-center"><img src={HERO} alt="Sunlit café interior with a coffee bar" className="absolute inset-0 w-full h-full object-cover"/><div className="absolute inset-0 bg-gradient-to-r from-ink/70 via-ink/30 to-transparent"/>
       <motion.div initial={{opacity:0,y:20}} animate={{opacity:1,y:0}} transition={{duration:.7}} className="relative max-w-6xl mx-auto px-5 text-white">
         <h1 className="!text-white text-5xl md:text-7xl max-w-2xl">Good coffee. Great moments.</h1><p className="mt-4 max-w-md">Small-batch coffee, a kitchen that cooks to order and a table with your name on it.</p>
         <div className="mt-8 flex gap-3 flex-wrap"><Link to="/menu" className="btn !bg-white !text-bean">Explore menu</Link><Link to="/reserve" className="btn btn-o !text-white !border-white hover:!bg-white hover:!text-bean">Reserve a table</Link></div></motion.div></section>

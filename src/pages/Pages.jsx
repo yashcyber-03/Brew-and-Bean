@@ -18,6 +18,11 @@ export function Item({i}){const {add}=useApp();return <article className={`group
   <div className="aspect-[4/3] overflow-hidden bg-cream"><img src={i.imageUrl} alt={i.name} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"/></div>
   <div className="pt-3 flex justify-between gap-3"><div><h3 className="text-xl">{i.name}</h3><p className="text-sm mt-1">{i.description}</p><p className="text-xs mt-2 flex gap-3 text-bean/70">{i.category}{i.isVegetarian&&<Veg/>}{!i.isAvailable&&<b>Out of stock</b>}</p></div>
   <div className="text-right shrink-0"><p className="font-semibold">{inr(i.price)}</p><button className="btn !px-3 !py-1.5 mt-2" disabled={!i.isAvailable} onClick={()=>add(i)}>Add</button></div></div></article>}
+function Row({i}){
+  const {add}=useApp()
+  return <div className={`flex items-center justify-between gap-4 py-3 ${!i.isAvailable?'opacity-60':''}`}><div className="min-w-0"><p className="font-medium flex items-center gap-2 flex-wrap">{i.name}{i.isVegetarian&&<Veg/>}</p>{i.description&&<p className="text-sm">{i.description}</p>}{!i.isAvailable&&<p className="text-xs font-semibold">Out of stock</p>}</div>
+    <div className="flex items-center gap-3 shrink-0"><span className="font-semibold">{inr(i.price)}</span><button className="btn !px-3 !py-1.5" disabled={!i.isAvailable} onClick={()=>add(i)}>Add</button></div></div>
+}
 export function MenuPage(){
   usePageMeta('Menu','Browse our coffee, tea, breakfast, sandwiches, burgers, pizza and desserts with prices in INR.')
   const {data,loading,error}=useCollection('menuItems','name'),[cat,setCat]=useState('All'),[sp]=useSearchParams(),[q,setQ]=useState(sp.get('q')||''),[sort,setSort]=useState('')
@@ -28,7 +33,8 @@ export function MenuPage(){
       <select className="inp !w-auto" aria-label="Sort by price" value={sort} onChange={e=>setSort(e.target.value)}><option value="">Sort: featured</option><option value="asc">Price: low to high</option><option value="desc">Price: high to low</option></select></div>
     <div className="flex gap-2 overflow-x-auto pb-4">{['All',...CATEGORIES].map(c=><button key={c} onClick={()=>setCat(c)} className={`px-4 py-2 text-sm whitespace-nowrap border ${cat===c?'bg-bean text-white border-bean':'border-bean/25'}`}>{c}</button>)}</div>
     <State loading={loading} error={error} empty={!loading&&!error&&!items.length} text="No items match. Try another category or search."/>
-    {(cat==='All'&&!sort&&!q?[...CATEGORIES,...new Set(items.map(i=>i.category).filter(c=>!CATEGORIES.includes(c)))]:[null]).map(c=>{const g=c?items.filter(i=>i.category===c):items;return g.length?<section key={c||'all'} className="mt-8">{c&&<h2 className="text-2xl mb-4">{c}</h2>}<div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">{g.map(i=><Item key={i.id} i={i}/>)}</div></section>:null})}</div></>
+    {(cat==='All'&&!sort&&!q?[...CATEGORIES,...new Set(items.map(i=>i.category).filter(c=>!CATEGORIES.includes(c)))]:[cat!=='All'&&!sort&&!q?cat:null]).map(c=>{const g=c?items.filter(i=>i.category===c):items,pic=c&&g.find(i=>i.imageUrl)?.imageUrl
+    return g.length?<section key={c||'all'} className={`mt-10 grid gap-6 items-start ${c?'md:grid-cols-[240px_1fr]':''}`}><div className="md:sticky md:top-20">{c&&<h2 className="text-2xl mb-3">{c}</h2>}{pic&&<img src={pic} alt={c} loading="lazy" className="w-full aspect-[4/3] object-cover"/>}</div><div className="divide-y border-y">{g.map(i=><Row key={i.id} i={i}/>)}</div></section>:null})}</div></>
 }
 export function About(){usePageMeta('About','The story, philosophy and team behind Brew & Bean.');return <><Head title="Our story" sub="How a neighbourhood room became a favourite corner."/><div className="max-w-6xl mx-auto px-5 grid md:grid-cols-2 gap-10">
   <img src={ABOUT} alt="Café interior" className="w-full object-cover"/><div className="space-y-4"><h2 className="text-2xl">Philosophy</h2><p>Coffee should taste like where it came from, and food should taste like someone cared. We keep the menu short and the standards high.</p><h2 className="text-2xl">Quality</h2><p>Beans are roasted in small batches, milk is local and every plate is cooked to order.</p><h2 className="text-2xl">The room</h2><p>Warm wood, soft light and window seats made for long conversations.</p></div></div>
